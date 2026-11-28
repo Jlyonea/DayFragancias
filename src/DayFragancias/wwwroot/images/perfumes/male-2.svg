@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Frasco de perfume quadrado verde cítrico com tampa prateada">
+  <defs>
+	<linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+	  <stop offset="0" stop-color="#d4f55a"/>
+	  <stop offset="1" stop-color="#3f8f2f"/>
+	</linearGradient>
+	<linearGradient id="cap" x1="0" y1="0" x2="1" y2="0">
+	  <stop offset="0" stop-color="#6f7780"/>
+	  <stop offset="0.5" stop-color="#eef2f5"/>
+	  <stop offset="1" stop-color="#6f7780"/>
+	</linearGradient>
+  </defs>
+  <ellipse cx="150" cy="340" rx="90" ry="10" fill="#000" opacity="0.35"/>
+  <rect x="115" y="60" width="70" height="50" rx="4" fill="url(#cap)"/>
+  <rect x="132" y="110" width="36" height="22" fill="#9aa3ab"/>
+  <rect x="70" y="130" width="160" height="205" rx="8" fill="#ffffff" opacity="0.18" stroke="#eef2f5" stroke-width="2"/>
+  <rect x="82" y="160" width="136" height="163" rx="4" fill="url(#liquid)"/>
+  <rect x="88" y="168" width="10" height="148" rx="5" fill="#fff" opacity="0.35"/>
+  <circle cx="150" cy="240" r="30" fill="none" stroke="#fff" stroke-width="2" opacity="0.8"/>
+  <text x="150" y="246" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">BC</text>
+</svg>

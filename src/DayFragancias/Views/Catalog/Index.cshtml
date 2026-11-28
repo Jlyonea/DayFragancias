@@ -1,0 +1,86 @@
+@model CatalogViewModel
+@using System.Globalization
+@{
+	ViewData["Title"] = Model.Title;
+	ViewData["Theme"] = Model.Theme;
+	var priceCulture = CultureInfo.GetCultureInfo("pt-BR");
+}
+
+<section class="catalog-hero">
+	<h1 class="catalog-title">@Model.Title</h1>
+	<p class="catalog-subtitle">@Model.Subtitle</p>
+</section>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 catalog-grid">
+	@foreach (var perfume in Model.Perfumes)
+	{
+		<div class="col">
+			<button type="button" class="perfume-card" data-perfume-id="@perfume.Id" aria-haspopup="dialog">
+				<span class="perfume-card-image">
+					<img src="@Url.Content(perfume.ImagePath)" alt="@perfume.Name" loading="lazy" />
+				</span>
+				<span class="perfume-card-body">
+					<span class="perfume-card-name">@perfume.Name</span>
+					<span class="perfume-card-family">@perfume.OlfactoryFamily</span>
+					<span class="perfume-card-price">@perfume.Price.ToString("C", priceCulture)</span>
+				</span>
+			</button>
+
+			<template id="perfume-detail-@perfume.Id">
+				<div class="perfume-detail">
+					<div class="perfume-detail-image">
+						<img src="@Url.Content(perfume.ImagePath)" alt="@perfume.Name" />
+					</div>
+					<div class="perfume-detail-info">
+						<span class="perfume-detail-family">@perfume.OlfactoryFamily</span>
+						<h2 class="perfume-detail-name" id="perfume-modal-title">@perfume.Name</h2>
+						<p class="perfume-detail-description">@perfume.Description</p>
+
+						<div class="perfume-detail-meta">
+							<span><strong>Concentração</strong>@perfume.Concentration</span>
+							<span><strong>Fixação</strong>@perfume.Longevity</span>
+						</div>
+
+						<h3 class="perfume-detail-section-title">Pirâmide olfativa</h3>
+						<ul class="perfume-notes">
+							@foreach (var (layer, notes) in new[] { ("Saída", perfume.TopNotes), ("Corpo", perfume.HeartNotes), ("Fundo", perfume.BaseNotes) })
+							{
+								<li class="perfume-notes-layer">
+									<span class="perfume-notes-label">@layer</span>
+									<span class="perfume-chips">
+										@foreach (var note in notes)
+										{
+											<span class="perfume-chip">@note</span>
+										}
+									</span>
+								</li>
+							}
+						</ul>
+
+						<h3 class="perfume-detail-section-title">Ocasiões recomendadas</h3>
+						<div class="perfume-chips">
+							@foreach (var occasion in perfume.Occasions)
+							{
+								<span class="perfume-chip perfume-chip-occasion">@occasion</span>
+							}
+						</div>
+
+						<div class="perfume-detail-price">@perfume.Price.ToString("C", priceCulture)</div>
+					</div>
+				</div>
+			</template>
+		</div>
+	}
+</div>
+
+<div class="perfume-modal" id="perfume-modal" hidden>
+	<div class="perfume-modal-backdrop" data-modal-close></div>
+	<div class="perfume-modal-panel" role="dialog" aria-modal="true" aria-labelledby="perfume-modal-title" tabindex="-1">
+		<button type="button" class="perfume-modal-close" aria-label="Fechar" data-modal-close>&times;</button>
+		<div class="perfume-modal-content"></div>
+	</div>
+</div>
+
+@section Scripts {
+	<script src="~/js/catalog.js" asp-append-version="true"></script>
+}

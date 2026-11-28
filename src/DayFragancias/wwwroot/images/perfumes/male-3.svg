@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Frasco de perfume azul oceano">
+  <defs>
+	<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+	  <stop offset="0" stop-color="#4fc3f7"/>
+	  <stop offset="0.5" stop-color="#1565c0"/>
+	  <stop offset="1" stop-color="#0a2a5c"/>
+	</linearGradient>
+	<linearGradient id="cap" x1="0" y1="0" x2="1" y2="0">
+	  <stop offset="0" stop-color="#0d1b2a"/>
+	  <stop offset="0.5" stop-color="#415a77"/>
+	  <stop offset="1" stop-color="#0d1b2a"/>
+	</linearGradient>
+  </defs>
+  <ellipse cx="150" cy="340" rx="70" ry="10" fill="#000" opacity="0.35"/>
+  <rect x="125" y="30" width="50" height="80" rx="25" fill="url(#cap)"/>
+  <rect x="138" y="108" width="24" height="20" fill="#2c3e50"/>
+  <path d="M95 140 Q95 126 110 126 H190 Q205 126 205 140 V320 Q205 336 189 336 H111 Q95 336 95 320 Z" fill="url(#glass)"/>
+  <path d="M95 250 Q125 236 150 250 T205 250 V320 Q205 336 189 336 H111 Q95 336 95 320 Z" fill="#0a2a5c" opacity="0.55"/>
+  <rect x="106" y="138" width="10" height="180" rx="5" fill="#fff" opacity="0.3"/>
+  <text x="150" y="200" font-family="Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" letter-spacing="4">OCEANO</text>
+</svg>

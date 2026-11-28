@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Frasco de perfume redondo rosa com tampa rosé">
+  <defs>
+	<radialGradient id="glass" cx="0.35" cy="0.35" r="0.75">
+	  <stop offset="0" stop-color="#ffd1e8"/>
+	  <stop offset="0.55" stop-color="#ff5fa2"/>
+	  <stop offset="1" stop-color="#c2185b"/>
+	</radialGradient>
+	<linearGradient id="cap" x1="0" y1="0" x2="1" y2="0">
+	  <stop offset="0" stop-color="#b76e79"/>
+	  <stop offset="0.5" stop-color="#f7cac9"/>
+	  <stop offset="1" stop-color="#b76e79"/>
+	</linearGradient>
+  </defs>
+  <ellipse cx="150" cy="340" rx="85" ry="10" fill="#000" opacity="0.15"/>
+  <circle cx="150" cy="70" r="34" fill="url(#cap)"/>
+  <rect x="136" y="100" width="28" height="30" fill="#e8a5b0"/>
+  <circle cx="150" cy="232" r="102" fill="url(#glass)"/>
+  <ellipse cx="108" cy="190" rx="18" ry="38" fill="#fff" opacity="0.35" transform="rotate(25 108 190)"/>
+  <path d="M150 220 C140 205 118 210 122 228 C126 244 150 258 150 258 C150 258 174 244 178 228 C182 210 160 205 150 220 Z" fill="#fff" opacity="0.85"/>
+</svg>

@@ -1,8 +1,24 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Início";
+    ViewData["Theme"] = "theme-home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="landing">
+    <div class="landing-intro">
+        <h1 class="landing-title">Encontre a sua fragrância</h1>
+        <p class="landing-subtitle">Escolha uma coleção e descubra perfumes que combinam com você.</p>
+    </div>
+
+    <div class="landing-choices">
+        <a class="landing-choice landing-choice-male" asp-area="" asp-controller="Catalog" asp-action="Male">
+            <span class="landing-choice-label">Masculino</span>
+            <span class="landing-choice-text">Amadeirados, especiados e marcantes</span>
+            <span class="landing-choice-cta">Ver catálogo &rarr;</span>
+        </a>
+        <a class="landing-choice landing-choice-female" asp-area="" asp-controller="Catalog" asp-action="Female">
+            <span class="landing-choice-label">Feminino</span>
+            <span class="landing-choice-text">Florais, frutados e doces</span>
+            <span class="landing-choice-cta">Ver catálogo &rarr;</span>
+        </a>
+    </div>
+</section>
