@@ -1,6 +1,51 @@
-﻿@{
+@model HomeViewModel
+@using System.Globalization
+@{
     ViewData["Title"] = "Início";
-    ViewData["Theme"] = "theme-home";
+    ViewData["Theme"] = "theme-home theme-landing";
+    var priceCulture = CultureInfo.GetCultureInfo("pt-BR");
+    var featuredGroups = new[]
+    {
+        (Label: "Masculino", Action: "Male", CssClass: "featured-group-male", Perfumes: Model.FeaturedMalePerfumes),
+        (Label: "Feminino", Action: "Female", CssClass: "featured-group-female", Perfumes: Model.FeaturedFemalePerfumes)
+    };
+}
+
+@if (featuredGroups.Any(group => group.Perfumes.Count > 0))
+{
+    <section class="featured" aria-labelledby="featured-title">
+        <h2 class="featured-title" id="featured-title">Em destaque</h2>
+
+        <div class="featured-groups">
+            @foreach (var group in featuredGroups)
+            {
+                <div class="featured-group @group.CssClass">
+                    @foreach (var perfume in group.Perfumes)
+                    {
+                        var bottleImageUrl = Url.Content(perfume.BottleImagePath);
+                        var invariantPrice = perfume.Price.ToString(CultureInfo.InvariantCulture);
+                        <article class="featured-card">
+                            <a class="featured-card-link" asp-area="" asp-controller="Catalog" asp-action="@group.Action" asp-fragment="perfume-@perfume.Id">
+                                <span class="featured-card-image">
+                                    <img src="@bottleImageUrl" alt="@perfume.Name" loading="lazy" />
+                                </span>
+                                <span class="featured-card-body">
+                                    <span class="featured-card-tag">@group.Label</span>
+                                    <span class="featured-card-name">@perfume.Name</span>
+                                    <span class="featured-card-price">@perfume.Price.ToString("C", priceCulture)</span>
+                                </span>
+                            </a>
+                            <button type="button" class="featured-card-add" data-cart-add data-cart-id="@perfume.Id" data-cart-name="@perfume.Name" data-cart-price="@invariantPrice" data-cart-image="@bottleImageUrl" aria-label="Adicionar @perfume.Name ao carrinho" title="Adicionar ao carrinho">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14"></path>
+                                </svg>
+                            </button>
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+    </section>
 }
 
 <section class="landing">

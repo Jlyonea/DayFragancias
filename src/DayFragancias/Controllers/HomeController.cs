@@ -6,9 +6,17 @@ namespace DayFragancias.Controllers;
 
 public class HomeController : Controller
 {
+    private const int FeaturedPerGender = 2;
+
     public IActionResult Index()
     {
-        return View();
+        var model = new HomeViewModel
+        {
+            FeaturedMalePerfumes = CatalogController.GetMaleMockPerfumes().Take(FeaturedPerGender).ToList(),
+            FeaturedFemalePerfumes = CatalogController.GetFemaleMockPerfumes().Take(FeaturedPerGender).ToList()
+        };
+
+        return View(model);
     }
 
     public IActionResult Privacy()

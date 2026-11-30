@@ -35,7 +35,7 @@ public class CatalogController : Controller
     }
 
     // Temporary mock data until the database is implemented.
-    private static List<PerfumeViewModel> GetMaleMockPerfumes() =>
+    internal static List<PerfumeViewModel> GetMaleMockPerfumes() =>
     [
         new()
         {
@@ -44,7 +44,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Amadeirado / Especiado",
             Description = "Um amadeirado escuro e envolvente, com especiarias quentes que deixam um rastro elegante e misterioso.",
             Price = 289.90m,
-            ImagePath = "~/images/perfumes/male-1.svg",
+            BottleImagePath = "~/images/perfumes/male-1.svg",
             Concentration = "Eau de Parfum",
             Longevity = "Alta (8h+)",
             TopNotes = ["Pimenta-preta", "Cardamomo", "Bergamota"],
@@ -59,7 +59,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Cítrico / Aromático",
             Description = "Frescor imediato de cítricos com ervas aromáticas. Leve, limpo e perfeito para o calor.",
             Price = 179.90m,
-            ImagePath = "~/images/perfumes/male-2.svg",
+            BottleImagePath = "~/images/perfumes/male-2.svg",
             Concentration = "Eau de Toilette",
             Longevity = "Moderada (4h a 6h)",
             TopNotes = ["Limão-siciliano", "Grapefruit", "Hortelã"],
@@ -74,7 +74,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Aquático / Fresco",
             Description = "Inspirado na brisa do mar, combina notas marinhas com um fundo amadeirado suave.",
             Price = 219.90m,
-            ImagePath = "~/images/perfumes/male-3.svg",
+            BottleImagePath = "~/images/perfumes/male-3.svg",
             Concentration = "Eau de Toilette",
             Longevity = "Moderada (5h a 7h)",
             TopNotes = ["Notas marinhas", "Tangerina", "Menta"],
@@ -89,7 +89,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Couro / Amadeirado",
             Description = "Couro marcante com toque defumado. Personalidade forte para quem quer ser lembrado.",
             Price = 349.90m,
-            ImagePath = "~/images/perfumes/male-4.svg",
+            BottleImagePath = "~/images/perfumes/male-4.svg",
             Concentration = "Parfum",
             Longevity = "Muito alta (10h+)",
             TopNotes = ["Açafrão", "Pimenta-rosa"],
@@ -104,7 +104,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Amadeirado / Terroso",
             Description = "Vetiver profundo e terroso equilibrado com cítricos, sofisticado e versátil.",
             Price = 259.90m,
-            ImagePath = "~/images/perfumes/male-1.svg",
+            BottleImagePath = "~/images/perfumes/male-1.svg",
             Concentration = "Eau de Parfum",
             Longevity = "Alta (7h a 9h)",
             TopNotes = ["Bergamota", "Toranja"],
@@ -119,7 +119,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Oriental / Ambarado",
             Description = "Quente e opulento, o âmbar se mistura a resinas e baunilha para uma assinatura luxuosa.",
             Price = 329.90m,
-            ImagePath = "~/images/perfumes/male-2.svg",
+            BottleImagePath = "~/images/perfumes/male-2.svg",
             Concentration = "Eau de Parfum",
             Longevity = "Muito alta (10h+)",
             TopNotes = ["Canela", "Laranja amarga"],
@@ -134,7 +134,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Oriental / Doce",
             Description = "Folhas de tabaco adocicadas pela baunilha e pelo cacau. Aconchegante e sedutor.",
             Price = 309.90m,
-            ImagePath = "~/images/perfumes/male-3.svg",
+            BottleImagePath = "~/images/perfumes/male-3.svg",
             Concentration = "Eau de Parfum",
             Longevity = "Alta (8h+)",
             TopNotes = ["Folha de tabaco", "Especiarias"],
@@ -149,7 +149,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Amadeirado / Aromático",
             Description = "Cedro nobre com lavanda e um toque de couro suave. Clássico moderno para qualquer hora.",
             Price = 239.90m,
-            ImagePath = "~/images/perfumes/male-4.svg",
+            BottleImagePath = "~/images/perfumes/male-4.svg",
             Concentration = "Eau de Toilette",
             Longevity = "Moderada (5h a 7h)",
             TopNotes = ["Lavanda", "Bergamota", "Limão"],
@@ -160,7 +160,7 @@ public class CatalogController : Controller
     ];
 
     // Temporary mock data until the database is implemented.
-    private static List<PerfumeViewModel> GetFemaleMockPerfumes() =>
+    internal static List<PerfumeViewModel> GetFemaleMockPerfumes() =>
     [
         new()
         {
@@ -169,7 +169,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Floral / Frutado",
             Description = "Rosas frescas com frutas vermelhas suculentas. Romântico, alegre e feminino.",
             Price = 249.90m,
-            ImagePath = "~/images/perfumes/female-1.svg",
+            BottleImagePath = "~/images/perfumes/female-1.svg",
             Concentration = "Eau de Parfum",
             Longevity = "Alta (7h a 9h)",
             TopNotes = ["Lichia", "Framboesa", "Bergamota"],
@@ -184,7 +184,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Doce / Gourmand",
             Description = "Baunilha cremosa com caramelo e um toque de amêndoas. Irresistível e aconchegante.",
             Price = 279.90m,
-            ImagePath = "~/images/perfumes/female-2.svg",
+            BottleImagePath = "~/images/perfumes/female-2.svg",
             Concentration = "Eau de Parfum",
             Longevity = "Muito alta (10h+)",
             TopNotes = ["Pera", "Amêndoa"],
@@ -199,7 +199,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Floral / Cítrico",
             Description = "Luminoso e solar, une a flor de laranjeira a cítricos frescos. Leveza para o dia.",
             Price = 199.90m,
-            ImagePath = "~/images/perfumes/female-3.svg",
+            BottleImagePath = "~/images/perfumes/female-3.svg",
             Concentration = "Eau de Toilette",
             Longevity = "Moderada (4h a 6h)",
             TopNotes = ["Laranja", "Mandarina", "Neroli"],
@@ -214,7 +214,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Floral / Oriental",
             Description = "Intenso e sensual: rosa vermelha, especiarias e âmbar em uma combinação ousada.",
             Price = 319.90m,
-            ImagePath = "~/images/perfumes/female-4.svg",
+            BottleImagePath = "~/images/perfumes/female-4.svg",
             Concentration = "Parfum",
             Longevity = "Muito alta (10h+)",
             TopNotes = ["Pimenta-rosa", "Cereja"],
@@ -229,7 +229,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Floral / Doce",
             Description = "Flor de cerejeira delicada com notas açucaradas. Doce na medida certa.",
             Price = 229.90m,
-            ImagePath = "~/images/perfumes/female-1.svg",
+            BottleImagePath = "~/images/perfumes/female-1.svg",
             Concentration = "Eau de Parfum",
             Longevity = "Alta (6h a 8h)",
             TopNotes = ["Cereja", "Amêndoa amarga"],
@@ -244,7 +244,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Floral / Solar",
             Description = "Jasmim radiante com coco e um fundo cremoso. Sensação de sol na pele.",
             Price = 269.90m,
-            ImagePath = "~/images/perfumes/female-2.svg",
+            BottleImagePath = "~/images/perfumes/female-2.svg",
             Concentration = "Eau de Parfum",
             Longevity = "Alta (7h a 9h)",
             TopNotes = ["Bergamota", "Coco"],
@@ -259,7 +259,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Frutado / Doce",
             Description = "Explosão de morango, amora e groselha. Divertido, vibrante e jovial.",
             Price = 189.90m,
-            ImagePath = "~/images/perfumes/female-3.svg",
+            BottleImagePath = "~/images/perfumes/female-3.svg",
             Concentration = "Eau de Toilette",
             Longevity = "Moderada (4h a 6h)",
             TopNotes = ["Morango", "Amora", "Groselha"],
@@ -274,7 +274,7 @@ public class CatalogController : Controller
             OlfactoryFamily = "Floral / Atalcado",
             Description = "Elegante e limpo, com lírio, íris e um fundo atalcado. Sofisticação discreta.",
             Price = 299.90m,
-            ImagePath = "~/images/perfumes/female-4.svg",
+            BottleImagePath = "~/images/perfumes/female-4.svg",
             Concentration = "Eau de Parfum",
             Longevity = "Alta (7h a 9h)",
             TopNotes = ["Aldeídos", "Bergamota"],

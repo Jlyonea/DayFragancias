@@ -14,22 +14,57 @@
 <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 catalog-grid">
 	@foreach (var perfume in Model.Perfumes)
 	{
+		var bottleImageUrl = Url.Content(perfume.BottleImagePath);
+		var boxImageUrl = perfume.BoxImagePath is not null ? Url.Content(perfume.BoxImagePath) : null;
+		var invariantPrice = perfume.Price.ToString(CultureInfo.InvariantCulture);
 		<div class="col">
-			<button type="button" class="perfume-card" data-perfume-id="@perfume.Id" aria-haspopup="dialog">
-				<span class="perfume-card-image">
-					<img src="@Url.Content(perfume.ImagePath)" alt="@perfume.Name" loading="lazy" />
-				</span>
-				<span class="perfume-card-body">
-					<span class="perfume-card-name">@perfume.Name</span>
-					<span class="perfume-card-family">@perfume.OlfactoryFamily</span>
-					<span class="perfume-card-price">@perfume.Price.ToString("C", priceCulture)</span>
-				</span>
-			</button>
+			<article class="perfume-card @(boxImageUrl is not null ? "has-box-image" : null)">
+				<button type="button" class="perfume-card-open" data-perfume-id="@perfume.Id" aria-haspopup="dialog">
+					<span class="perfume-card-image">
+						<img class="perfume-card-img perfume-card-img-bottle" src="@bottleImageUrl" alt="@perfume.Name" loading="lazy" />
+						@if (boxImageUrl is not null)
+						{
+							<img class="perfume-card-img perfume-card-img-box" src="@boxImageUrl" alt="" loading="lazy" aria-hidden="true" />
+						}
+					</span>
+					<span class="perfume-card-body">
+						<span class="perfume-card-name">@perfume.Name</span>
+						<span class="perfume-card-family">@perfume.OlfactoryFamily</span>
+						<span class="perfume-card-price">@perfume.Price.ToString("C", priceCulture)</span>
+					</span>
+				</button>
+				<div class="perfume-card-actions">
+					<button type="button" class="perfume-add-button" data-cart-add data-cart-id="@perfume.Id" data-cart-name="@perfume.Name" data-cart-price="@invariantPrice" data-cart-image="@bottleImageUrl">
+						Adicionar ao carrinho
+					</button>
+				</div>
+			</article>
 
 			<template id="perfume-detail-@perfume.Id">
 				<div class="perfume-detail">
 					<div class="perfume-detail-image">
-						<img src="@Url.Content(perfume.ImagePath)" alt="@perfume.Name" />
+						<div class="perfume-gallery">
+							<div class="perfume-gallery-main">
+								<img class="perfume-gallery-img is-active" data-gallery-image="bottle" src="@bottleImageUrl" alt="Frasco de @perfume.Name" />
+								@if (boxImageUrl is not null)
+								{
+									<img class="perfume-gallery-img" data-gallery-image="box" src="@boxImageUrl" alt="Caixa de @perfume.Name" />
+								}
+							</div>
+							@if (boxImageUrl is not null)
+							{
+								<div class="perfume-gallery-thumbs" role="group" aria-label="Fotos do produto">
+									<button type="button" class="perfume-gallery-thumb is-active" data-gallery-thumb="bottle" aria-pressed="true">
+										<img src="@bottleImageUrl" alt="" />
+										<span>Frasco</span>
+									</button>
+									<button type="button" class="perfume-gallery-thumb" data-gallery-thumb="box" aria-pressed="false">
+										<img src="@boxImageUrl" alt="" />
+										<span>Caixa</span>
+									</button>
+								</div>
+							}
+						</div>
 					</div>
 					<div class="perfume-detail-info">
 						<span class="perfume-detail-family">@perfume.OlfactoryFamily</span>
@@ -66,6 +101,10 @@
 						</div>
 
 						<div class="perfume-detail-price">@perfume.Price.ToString("C", priceCulture)</div>
+
+						<button type="button" class="perfume-add-button perfume-add-button-lg" data-cart-add data-cart-id="@perfume.Id" data-cart-name="@perfume.Name" data-cart-price="@invariantPrice" data-cart-image="@bottleImageUrl">
+							Adicionar ao carrinho
+						</button>
 					</div>
 				</div>
 			</template>
@@ -76,7 +115,11 @@
 <div class="perfume-modal" id="perfume-modal" hidden>
 	<div class="perfume-modal-backdrop" data-modal-close></div>
 	<div class="perfume-modal-panel" role="dialog" aria-modal="true" aria-labelledby="perfume-modal-title" tabindex="-1">
-		<button type="button" class="perfume-modal-close" aria-label="Fechar" data-modal-close>&times;</button>
+		<button type="button" class="perfume-modal-close" aria-label="Fechar" data-modal-close>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+				<path d="M6 6l12 12M18 6L6 18"></path>
+			</svg>
+		</button>
 		<div class="perfume-modal-content"></div>
 	</div>
 </div>

@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -15,13 +16,24 @@
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     string ActiveClass(string controller, string action) =>
         currentController == controller && currentAction == action ? "active" : string.Empty;
+    var whatsAppPhone = Configuration["WhatsApp:PhoneNumber"];
 }
 <body class="@ViewData["Theme"]">
     <header class="site-header">
         <nav class="navbar navbar-expand-sm navbar-dark mb-4">
             <div class="container">
                 <a class="navbar-brand site-brand" asp-area="" asp-controller="Home" asp-action="Index">Day<span>Fragancias</span></a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                <div class="d-flex align-items-center ms-auto order-sm-last">
+                    <button type="button" class="site-cart-button" data-bs-toggle="offcanvas" data-bs-target="#cart-panel" aria-controls="cart-panel" aria-label="Abrir carrinho">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        <span class="site-cart-count" data-cart-count hidden>0</span>
+                    </button>
+                </div>
+                <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
@@ -47,14 +59,41 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - DayFragancias - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="site-footer">
+        <div class="container site-footer-inner">
+            <div class="site-footer-brand">
+                <span class="site-footer-logo">Day<span>Fragancias</span></span>
+                <span class="site-footer-copy">&copy; 2026 &middot; <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a></span>
+            </div>
+            <a class="site-footer-credit" href="https://www.linkedin.com/in/joao-yonea" target="_blank" rel="noopener noreferrer" aria-label="Desenvolvido por João Yonea (LinkedIn)">
+                <span>Desenvolvido por João Yonea</span>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"></path>
+                </svg>
+            </a>
         </div>
     </footer>
+
+    <div class="offcanvas offcanvas-end cart-panel" tabindex="-1" id="cart-panel" aria-labelledby="cart-panel-title" data-bs-backdrop="false" data-bs-scroll="true" data-whatsapp-phone="@whatsAppPhone">
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title h4 cart-panel-title" id="cart-panel-title">Seu carrinho</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+        </div>
+        <div class="offcanvas-body">
+            <p class="cart-empty" data-cart-empty>Seu carrinho está vazio.</p>
+            <ul class="cart-items" data-cart-items></ul>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total"><span>Total</span><span data-cart-total>R$ 0,00</span></div>
+            <button type="button" class="cart-whatsapp-button" data-cart-send disabled>Enviar pelo WhatsApp</button>
+            <button type="button" class="cart-clear-button" data-cart-clear hidden>Remover tudo</button>
+        </div>
+    </div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/cart.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

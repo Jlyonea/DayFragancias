@@ -1,0 +1,26 @@
+@model Perfume
+@using System.Globalization
+@{
+	ViewData["Title"] = "Excluir perfume - Admin";
+}
+
+<section class="admin-page">
+	<partial name="_AdminToolbar" />
+
+	<h1 class="h3 mb-3">Excluir perfume</h1>
+
+	<div class="d-flex align-items-center gap-3 mb-4">
+		<img src="@Url.Content(Model.BottleImagePath)" alt="Frasco de @Model.Name" class="admin-preview" />
+		<div>
+			<p class="mb-1 fw-bold">@Model.Name</p>
+			<p class="mb-0 text-muted">@Model.Price.ToString("C", CultureInfo.GetCultureInfo("pt-BR"))</p>
+		</div>
+	</div>
+
+	<p>Tem certeza que deseja excluir este perfume? As fotos também serão apagadas.</p>
+
+	<form asp-area="Admin" asp-controller="Perfumes" asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+		<button type="submit" class="btn btn-danger">Excluir</button>
+		<a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+	</form>
+</section>

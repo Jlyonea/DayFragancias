@@ -12,7 +12,9 @@ public class PerfumeViewModel
 
     public decimal Price { get; init; }
 
-    public string ImagePath { get; init; } = string.Empty;
+    public string BottleImagePath { get; init; } = string.Empty;
+
+    public string? BoxImagePath { get; init; }
 
     public string Concentration { get; init; } = string.Empty;
 

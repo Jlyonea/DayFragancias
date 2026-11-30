@@ -1,0 +1,10 @@
+<div class="admin-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+	<div class="d-flex gap-2">
+		<a class="btn btn-outline-dark btn-sm" asp-area="Admin" asp-controller="Perfumes" asp-action="Index">Perfumes</a>
+		<a class="btn btn-dark btn-sm" asp-area="Admin" asp-controller="Perfumes" asp-action="Create">Novo perfume</a>
+	</div>
+	<form asp-area="Admin" asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center gap-2">
+		<span class="small text-muted">@User.Identity?.Name</span>
+		<button type="submit" class="btn btn-outline-secondary btn-sm">Sair</button>
+	</form>
+</div>

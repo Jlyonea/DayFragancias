@@ -1,0 +1,61 @@
+@model IReadOnlyList<Perfume>
+@using System.Globalization
+@{
+	ViewData["Title"] = "Perfumes - Admin";
+	var priceCulture = CultureInfo.GetCultureInfo("pt-BR");
+}
+
+<section class="admin-page">
+	<partial name="_AdminToolbar" />
+
+	<h1 class="h3 mb-3">Perfumes</h1>
+
+	@if (TempData["AdminMessage"] is string message)
+	{
+		<div class="alert alert-success" role="status">@message</div>
+	}
+
+	@if (Model.Count == 0)
+	{
+		<p class="text-muted">Nenhum perfume cadastrado. Enquanto o banco estiver vazio, a vitrine mostra os produtos de exemplo.</p>
+	}
+	else
+	{
+		<div class="table-responsive">
+			<table class="table align-middle">
+				<thead>
+					<tr>
+						<th scope="col">Fotos</th>
+						<th scope="col">Nome</th>
+						<th scope="col">Público</th>
+						<th scope="col">Preço</th>
+						<th scope="col" class="text-end">Ações</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (var perfume in Model)
+					{
+						<tr>
+							<td>
+								<div class="d-flex gap-1">
+									<img src="@Url.Content(perfume.BottleImagePath)" alt="Frasco de @perfume.Name" class="admin-thumb" />
+									@if (perfume.BoxImagePath is not null)
+									{
+										<img src="@Url.Content(perfume.BoxImagePath)" alt="Caixa de @perfume.Name" class="admin-thumb" />
+									}
+								</div>
+							</td>
+							<td>@perfume.Name</td>
+							<td>@(perfume.Gender == PerfumeGender.Male ? "Masculino" : "Feminino")</td>
+							<td>@perfume.Price.ToString("C", priceCulture)</td>
+							<td class="text-end">
+								<a class="btn btn-outline-dark btn-sm" asp-action="Edit" asp-route-id="@perfume.Id">Editar</a>
+								<a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@perfume.Id">Excluir</a>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+</section>

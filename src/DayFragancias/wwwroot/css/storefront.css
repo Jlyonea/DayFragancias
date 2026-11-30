@@ -20,6 +20,7 @@ body {
   background-image: var(--sf-bg-image);
   background-attachment: fixed;
   color: var(--sf-text);
+  margin-bottom: 0;
 }
 
 body.theme-male {
@@ -64,13 +65,88 @@ body.theme-female {
   --sf-panel-image-bg: linear-gradient(160deg, #ff8fb8 0%, #ffd166 100%);
 }
 
-body.theme-male .footer.border-top {
-  border-top-color: rgba(255, 255, 255, 0.1);
+/* ---------- Footer ---------- */
+.site-footer {
+  position: relative;
+  margin-top: 3rem;
+  padding: 1.5rem 0;
+  color: rgba(255, 255, 255, 0.7);
+  background: #0a0a0e;
 }
 
-body.theme-male .footer a,
-body.theme-female .footer a {
-  color: var(--sf-accent);
+.site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #d4a64a, #ff2e7e, #ffc93c, #3f8cff);
+}
+
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.site-footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+}
+
+.site-footer-logo {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+}
+
+.site-footer-logo span {
+  background: linear-gradient(90deg, #ff2e7e, #ffc93c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.site-footer-copy {
+  font-size: 0.85rem;
+}
+
+.site-footer-copy a {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+}
+
+.site-footer-copy a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.site-footer-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.45);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.site-footer-credit svg {
+  display: block;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.site-footer-credit:hover,
+.site-footer-credit:focus-visible {
+  color: #4c9ee8;
 }
 
 /* ---------- Header ---------- */
@@ -242,6 +318,227 @@ body.theme-female .footer a {
   font-size: 0.85rem;
 }
 
+body.theme-landing {
+  --sf-bg: #fff8f0;
+  --sf-bg-image:
+    radial-gradient(circle at 8% 12%, rgba(212, 166, 74, 0.28), transparent 42%),
+    radial-gradient(circle at 92% 18%, rgba(255, 46, 126, 0.2), transparent 45%),
+    radial-gradient(circle at 85% 88%, rgba(255, 201, 60, 0.24), transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(255, 122, 89, 0.18), transparent 42%),
+    linear-gradient(160deg, #fff3e0 0%, #ffeef5 100%);
+  --sf-muted: #7a5a62;
+  --sf-accent: #c2185b;
+}
+
+/* ---------- Featured perfumes (home) ---------- */
+.featured {
+  padding: 1.5rem 0 0;
+}
+
+.featured-title {
+  width: fit-content;
+  margin: 0 auto 1rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+.featured-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.featured-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.featured-card {
+  --sf-accent: #ff2e7e;
+  --sf-accent-2: #ff9f1c;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.5rem;
+  border-radius: 16px;
+  color: #3a1030;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 46, 126, 0.15);
+  box-shadow: 0 6px 16px rgba(255, 46, 126, 0.1);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+.featured-group-male .featured-card {
+  --sf-accent: #d4a64a;
+  --sf-accent-2: #3f8cff;
+  color: #f1f1f4;
+  background: linear-gradient(165deg, #1a1d27 0%, #0f1117 100%);
+  border-color: rgba(212, 166, 74, 0.22);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.featured-card:hover {
+  transform: translateY(-3px);
+}
+
+.featured-card-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-grow: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.featured-card-link:hover {
+  color: inherit;
+}
+
+.featured-card-link:focus-visible {
+  outline: 2px solid var(--sf-accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.featured-card-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  padding: 0.3rem;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #ffd1e3, #fff0c2);
+}
+
+.featured-group-male .featured-card-image {
+  background: radial-gradient(circle at 50% 40%, #2a3350 0%, #0b0d14 80%);
+}
+
+.featured-card-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  backface-visibility: hidden;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+.featured-card:hover .featured-card-image img {
+  transform: scale(1.1) rotate(-4deg);
+}
+
+.featured-card-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.featured-card-tag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sf-accent);
+}
+
+.featured-card-name {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.featured-card-price {
+  font-size: 0.8rem;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+.featured-card-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--sf-accent), var(--sf-accent-2));
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.featured-card-add svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+
+.featured-group-male .featured-card-add {
+  color: #0a0b10;
+}
+
+.featured-card-add:hover {
+  transform: scale(1.1);
+}
+
+.featured-card-add:focus-visible {
+  outline: 2px solid var(--sf-accent);
+  outline-offset: 2px;
+}
+
+.featured-card-add.is-added {
+  animation: perfume-cart-pop 0.4s ease;
+}
+
+@media (max-width: 991.98px) {
+  .featured-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .featured-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-card-add {
+    transition: none;
+  }
+
+  .featured-card-add:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-card,
+  .featured-card-image img {
+    transition: none;
+  }
+
+  .featured-card:hover,
+  .featured-card:hover .featured-card-image img {
+    transform: none;
+  }
+}
+
 /* ---------- Catalog ---------- */
 .catalog-hero {
   padding: 2rem 0 1.5rem;
@@ -271,33 +568,63 @@ body.theme-female .footer a {
 }
 
 .perfume-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100%;
-  padding: 0;
-  text-align: left;
   color: var(--sf-text);
   background: var(--sf-card-bg);
   border: 1px solid var(--sf-card-border);
   border-radius: 22px;
-  overflow: hidden;
-  cursor: pointer;
   box-shadow: var(--sf-card-shadow);
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+/* Hover shadow lives on a pseudo-element so only opacity animates (no shadow repaint per frame). */
+.perfume-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--sf-card-shadow-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  will-change: opacity;
 }
 
 .perfume-card:hover {
   transform: translateY(-8px);
-  box-shadow: var(--sf-card-shadow-hover);
 }
 
-.perfume-card:focus-visible {
+.perfume-card:hover::after {
+  opacity: 1;
+}
+
+.perfume-card-open {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 21px 21px 0 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.perfume-card-open:focus-visible {
   outline: 3px solid var(--sf-accent);
   outline-offset: 3px;
 }
 
 .perfume-card-image {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -305,15 +632,48 @@ body.theme-female .footer a {
   padding: 1.5rem;
 }
 
-.perfume-card-image img {
-  max-width: 100%;
-  max-height: 100%;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.25));
-  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+/* Static soft shadow under the product; replaces a drop-shadow filter on the animated image. */
+.perfume-card-image::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 7%;
+  height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.28), transparent 70%);
+  pointer-events: none;
 }
 
-.perfume-card:hover .perfume-card-image img {
+.perfume-card-img {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  backface-visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+  will-change: transform, opacity;
+}
+
+.perfume-card-img-box {
+  position: absolute;
+  inset: 1.5rem;
+  width: calc(100% - 3rem);
+  height: calc(100% - 3rem);
+  opacity: 0;
+}
+
+.perfume-card:hover .perfume-card-img {
   transform: scale(1.08) rotate(-3deg);
+}
+
+.perfume-card.has-box-image:hover .perfume-card-img-bottle {
+  opacity: 0;
+}
+
+.perfume-card.has-box-image:hover .perfume-card-img-box {
+  opacity: 1;
 }
 
 .theme-male .col:nth-child(4n + 1) .perfume-card-image { background: radial-gradient(circle at 50% 40%, #26304f, transparent 70%); }
@@ -352,6 +712,54 @@ body.theme-female .footer a {
   padding-top: 0.5rem;
   font-size: 1.25rem;
   font-weight: 800;
+}
+
+.perfume-card-actions {
+  padding: 0 1.25rem 1.25rem;
+}
+
+.perfume-add-button {
+  width: 100%;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: linear-gradient(90deg, var(--sf-accent), var(--sf-accent-2));
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.theme-male .perfume-add-button {
+  color: #0a0b10;
+}
+
+.perfume-add-button:hover {
+  transform: translateY(-2px);
+}
+
+.perfume-add-button:active {
+  transform: scale(0.97);
+}
+
+.perfume-add-button:focus-visible {
+  outline: 3px solid var(--sf-accent);
+  outline-offset: 3px;
+}
+
+.perfume-add-button.is-added {
+  animation: perfume-cart-pop 0.4s ease;
+}
+
+.perfume-add-button-lg {
+  width: auto;
+  min-width: 260px;
+  margin-top: 1rem;
+  padding: 0.85rem 1.5rem;
+  font-size: 0.9rem;
 }
 
 /* ---------- Product modal (balloon) ---------- */
@@ -410,16 +818,25 @@ body.perfume-modal-open {
   top: 0.9rem;
   right: 0.9rem;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
+  padding: 0;
   border: none;
   border-radius: 50%;
-  font-size: 1.6rem;
-  line-height: 1;
   color: var(--sf-text);
   background: var(--sf-chip-bg);
   cursor: pointer;
   transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.perfume-modal-close svg {
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+  pointer-events: none;
 }
 
 .perfume-modal-close:hover {
@@ -441,11 +858,78 @@ body.perfume-modal-open {
   background: var(--sf-panel-image-bg);
 }
 
-.perfume-detail-image img {
+.perfume-gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.perfume-gallery-main {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  animation: perfume-float 4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.perfume-gallery-img {
+  grid-area: 1 / 1;
   max-width: 100%;
   max-height: 380px;
+  object-fit: contain;
   filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.3));
-  animation: perfume-float 4s ease-in-out infinite;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.perfume-gallery-img.is-active {
+  opacity: 1;
+}
+
+.perfume-gallery-thumbs {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.perfume-gallery-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: 76px;
+  padding: 0.4rem;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-text);
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.theme-male .perfume-gallery-thumb {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.perfume-gallery-thumb img {
+  width: 100%;
+  height: 56px;
+  object-fit: contain;
+}
+
+.perfume-gallery-thumb:hover,
+.perfume-gallery-thumb.is-active {
+  border-color: var(--sf-accent);
+}
+
+.perfume-gallery-thumb:focus-visible {
+  outline: 3px solid var(--sf-accent);
+  outline-offset: 2px;
 }
 
 .perfume-detail-info {
@@ -619,7 +1103,7 @@ body.perfume-modal-open {
 	padding: 1.75rem;
   }
 
-  .perfume-detail-image img {
+  .perfume-gallery-img {
 	max-height: 220px;
   }
 
@@ -631,10 +1115,287 @@ body.perfume-modal-open {
 @media (prefers-reduced-motion: reduce) {
   .perfume-modal-panel,
   .perfume-modal.is-closing .perfume-modal-panel,
-  .perfume-detail-image img {
+  .perfume-gallery-main,
+  .perfume-add-button.is-added,
+  .site-cart-count.is-bumped {
 	animation-duration: 0.01ms;
 	animation-iteration-count: 1;
   }
+
+  .perfume-card,
+  .perfume-card::after,
+  .perfume-card-img,
+  .perfume-add-button {
+	transition-duration: 0.01ms;
+  }
+}
+
+@keyframes perfume-cart-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Cart ---------- */
+.site-cart-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-left: 0.75rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  color: #ffffff;
+  background: transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.site-cart-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.site-cart-button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.site-cart-count {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.25rem;
+  text-align: center;
+  color: #ffffff;
+  background: linear-gradient(90deg, #ff2e7e, #ffc93c);
+}
+
+.site-cart-count[hidden] {
+  display: none;
+}
+
+.site-cart-count.is-bumped {
+  animation: perfume-cart-pop 0.4s ease;
+}
+
+.cart-panel {
+  --bs-offcanvas-width: min(380px, calc(100vw - 2rem));
+  --bs-offcanvas-bg: var(--sf-panel-bg);
+  --bs-offcanvas-color: var(--sf-text);
+  --bs-offcanvas-padding-y: 0.85rem;
+}
+
+/* Floating, non-blocking cart: no backdrop, page stays scrollable and clickable. */
+.cart-panel.offcanvas-end {
+  top: 5.5rem;
+  right: 1rem;
+  bottom: auto;
+  height: auto;
+  max-height: calc(100vh - 7rem);
+  border: 1px solid var(--sf-card-border);
+  border-radius: 20px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  transform: translateX(calc(100% + 2rem));
+}
+
+.cart-panel.offcanvas-end.showing,
+.cart-panel.offcanvas-end.show:not(.hiding) {
+  transform: none;
+}
+
+.cart-panel .offcanvas-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.theme-male .cart-panel .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.cart-panel-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+}
+
+.cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem;
+  border-radius: 16px;
+  background: var(--sf-chip-bg);
+}
+
+.cart-item-image {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.cart-item-name {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cart-item-price {
+  font-size: 0.8rem;
+  color: var(--sf-muted);
+}
+
+.cart-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.cart-qty-button {
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--sf-text);
+  background: var(--sf-panel-bg);
+  box-shadow: inset 0 0 0 1px var(--sf-card-border);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.cart-qty-button:hover {
+  color: #ffffff;
+  background: var(--sf-accent);
+}
+
+.cart-item-quantity {
+  min-width: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cart-item-remove {
+  margin-left: 0.4rem;
+  padding: 0;
+  border: 0;
+  font-size: 0.8rem;
+  color: var(--sf-muted);
+  background: transparent;
+  text-decoration: underline;
+}
+
+.cart-item-remove:hover {
+  color: var(--sf-accent);
+}
+
+.cart-item-subtotal {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cart-empty {
+  padding: 2rem 0;
+  text-align: center;
+  color: var(--sf-muted);
+}
+
+.cart-footer {
+  padding: 1rem 1.5rem 1.5rem;
+  border-top: 1px solid var(--sf-card-border);
+}
+
+.cart-total {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.cart-whatsapp-button {
+  width: 100%;
+  padding: 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: linear-gradient(135deg, #25d366, #128c7e);
+}
+
+.cart-whatsapp-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cart-clear-button {
+  display: block;
+  margin: 0.75rem auto 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--sf-muted);
+  background: transparent;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cart-clear-button:hover {
+  color: #dc3545;
+}
+
+.cart-clear-button[hidden] {
+  display: none;
+}
+
+/* ---------- Admin ---------- */
+.admin-page {
+  padding: 1.5rem 0 3rem;
+}
+
+.admin-login {
+  max-width: 420px;
+}
+
+.admin-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #f3f3f5;
+}
+
+.admin-preview {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #f3f3f5;
 }
 
 /* ---------- Contact ---------- */

@@ -8,16 +8,19 @@
 	const panel = modal.querySelector('.perfume-modal-panel');
 	const content = modal.querySelector('.perfume-modal-content');
 	const closeFallbackDelayMs = 400;
+	const perfumeHashPattern = /^#perfume-(\d+)$/;
 	let lastTrigger = null;
 	let isClosing = false;
+	let restoreFocus = true;
 
-	function openModal(card) {
-		const template = document.getElementById(`perfume-detail-${card.dataset.perfumeId}`);
+	function openModal(trigger) {
+		const template = document.getElementById(`perfume-detail-${trigger.dataset.perfumeId}`);
 		if (!template) {
 			return;
 		}
 
-		lastTrigger = card;
+		const card = trigger.closest('.perfume-card') || trigger;
+		lastTrigger = trigger;
 		isClosing = false;
 		content.replaceChildren(template.content.cloneNode(true));
 		modal.classList.remove('is-closing');
@@ -45,9 +48,13 @@
 		content.replaceChildren();
 		document.body.classList.remove('perfume-modal-open');
 
-		if (lastTrigger) {
+		if (lastTrigger && restoreFocus) {
 			lastTrigger.focus();
 		}
+
+		restoreFocus = true;
+		clearPerfumeHash();
+		document.dispatchEvent(new CustomEvent('perfume-modal:closed'));
 	}
 
 	function closeModal() {
@@ -60,10 +67,31 @@
 		setTimeout(finishClose, closeFallbackDelayMs);
 	}
 
-	document.querySelectorAll('.perfume-card').forEach(function (card) {
-		card.addEventListener('click', function () {
-			openModal(card);
+	function showGalleryImage(thumb) {
+		const imageKey = thumb.dataset.galleryThumb;
+
+		content.querySelectorAll('[data-gallery-image]').forEach(function (image) {
+			image.classList.toggle('is-active', image.dataset.galleryImage === imageKey);
 		});
+
+		content.querySelectorAll('[data-gallery-thumb]').forEach(function (button) {
+			const isActive = button === thumb;
+			button.classList.toggle('is-active', isActive);
+			button.setAttribute('aria-pressed', String(isActive));
+		});
+	}
+
+	document.querySelectorAll('.perfume-card-open').forEach(function (trigger) {
+		trigger.addEventListener('click', function () {
+			openModal(trigger);
+		});
+	});
+
+	content.addEventListener('click', function (event) {
+		const thumb = event.target.closest('[data-gallery-thumb]');
+		if (thumb) {
+			showGalleryImage(thumb);
+		}
 	});
 
 	modal.querySelectorAll('[data-modal-close]').forEach(function (element) {
@@ -76,9 +104,42 @@
 		}
 	});
 
+	document.addEventListener('cart:item-added', function () {
+		if (modal.hidden) {
+			return;
+		}
+
+		restoreFocus = false;
+		closeModal();
+	});
+
 	document.addEventListener('keydown', function (event) {
 		if (event.key === 'Escape') {
 			closeModal();
 		}
 	});
+
+	function clearPerfumeHash() {
+		if (perfumeHashPattern.test(window.location.hash)) {
+			history.replaceState(null, '', window.location.pathname + window.location.search);
+		}
+	}
+
+	function openFromHash() {
+		const match = window.location.hash.match(perfumeHashPattern);
+		if (!match) {
+			return;
+		}
+
+		const trigger = document.querySelector(`.perfume-card-open[data-perfume-id="${match[1]}"]`);
+		if (!trigger) {
+			clearPerfumeHash();
+			return;
+		}
+
+		trigger.scrollIntoView({ block: 'center' });
+		openModal(trigger);
+	}
+
+	openFromHash();
 })();
