@@ -203,6 +203,8 @@
 		const availableCheck = toolbar.querySelector('[data-filter-available]');
 		const favoritesToggle = toolbar.querySelector('[data-filter-favorites]');
 		const favoritesCount = toolbar.querySelector('[data-favorites-count]');
+		const filtersToggle = toolbar.querySelector('[data-filters-toggle]');
+		const filtersCount = toolbar.querySelector('[data-filters-count]');
 		const countLabel = document.querySelector('[data-catalog-count]');
 		const emptyState = document.querySelector('[data-catalog-empty]');
 		const resetButtons = document.querySelectorAll('[data-filter-reset]');
@@ -269,6 +271,16 @@
 				|| availableCheck.checked || onlyFavorites || sortSelect.value !== 'relevance');
 		}
 
+		function activeFilterCount() {
+			return [brandSelect.value, familySelect.value, availableCheck.checked, onlyFavorites, sortSelect.value !== 'relevance']
+				.filter(Boolean).length;
+		}
+
+		function setFiltersOpen(open) {
+			toolbar.classList.toggle('is-filters-open', open);
+			filtersToggle.setAttribute('aria-expanded', String(open));
+		}
+
 		function apply() {
 			const terms = normalize(searchInput.value).split(/\s+/).filter(Boolean);
 			const brand = brandSelect.value;
@@ -293,6 +305,10 @@
 			const total = favorites.count();
 			favoritesCount.textContent = total;
 			favoritesCount.hidden = total === 0;
+
+			const active = activeFilterCount();
+			filtersCount.textContent = active;
+			filtersCount.hidden = active === 0;
 		}
 
 		function reset() {
@@ -321,6 +337,9 @@
 			apply();
 		});
 		resetButtons.forEach((button) => button.addEventListener('click', reset));
+		filtersToggle.addEventListener('click', function () {
+			setFiltersOpen(!toolbar.classList.contains('is-filters-open'));
+		});
 		document.addEventListener('favorites:changed', apply);
 
 		apply();

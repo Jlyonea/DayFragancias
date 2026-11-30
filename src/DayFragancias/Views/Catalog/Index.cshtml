@@ -24,47 +24,59 @@
 		</svg>
 		<input type="search" placeholder="Buscar por nome, marca ou nota..." autocomplete="off" data-filter-search />
 	</label>
-	<label class="catalog-select">
-		<span class="visually-hidden">Marca</span>
-		<select data-filter-brand>
-			<option value="">Todas as marcas</option>
-			@foreach (var brand in Model.Brands)
-			{
-				<option value="@brand">@brand</option>
-			}
-		</select>
-	</label>
-	<label class="catalog-select">
-		<span class="visually-hidden">Família olfativa</span>
-		<select data-filter-family>
-			<option value="">Todas as famílias</option>
-			@foreach (var family in Model.Families)
-			{
-				<option value="@family">@family</option>
-			}
-		</select>
-	</label>
-	<label class="catalog-select">
-		<span class="visually-hidden">Ordenar por</span>
-		<select data-filter-sort>
-			<option value="relevance">Relevância</option>
-			<option value="price-asc">Menor preço</option>
-			<option value="price-desc">Maior preço</option>
-			<option value="name-asc">Nome (A-Z)</option>
-			<option value="name-desc">Nome (Z-A)</option>
-		</select>
-	</label>
-	<label class="catalog-check">
-		<input type="checkbox" data-filter-available />
-		<span>Só disponíveis</span>
-	</label>
-	<button type="button" class="catalog-favorites-toggle" aria-pressed="false" data-filter-favorites>
-		<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-			<path d="@heartPath"></path>
+	<button type="button" class="catalog-filters-toggle" aria-expanded="false" aria-controls="catalog-filters" data-filters-toggle>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+			<path d="M4 6h16M7 12h10M10 18h4"></path>
 		</svg>
-		<span>Favoritos</span>
-		<span class="catalog-favorites-count" data-favorites-count hidden>0</span>
+		<span>Filtros</span>
+		<span class="catalog-filters-count" data-filters-count hidden>0</span>
+		<svg class="catalog-filters-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M4 6l4 4 4-4"></path>
+		</svg>
 	</button>
+	<div class="catalog-filters" id="catalog-filters">
+		<label class="catalog-select">
+			<span class="visually-hidden">Marca</span>
+			<select data-filter-brand>
+				<option value="">Todas as marcas</option>
+				@foreach (var brand in Model.Brands)
+				{
+					<option value="@brand">@brand</option>
+				}
+			</select>
+		</label>
+		<label class="catalog-select">
+			<span class="visually-hidden">Família olfativa</span>
+			<select data-filter-family>
+				<option value="">Todas as famílias</option>
+				@foreach (var family in Model.Families)
+				{
+					<option value="@family">@family</option>
+				}
+			</select>
+		</label>
+		<label class="catalog-select catalog-sort">
+			<span class="visually-hidden">Ordenar por</span>
+			<select data-filter-sort>
+				<option value="relevance">Relevância</option>
+				<option value="price-asc">Menor preço</option>
+				<option value="price-desc">Maior preço</option>
+				<option value="name-asc">Nome (A-Z)</option>
+				<option value="name-desc">Nome (Z-A)</option>
+			</select>
+		</label>
+		<label class="catalog-check">
+			<input type="checkbox" data-filter-available />
+			<span>Só disponíveis</span>
+		</label>
+		<button type="button" class="catalog-favorites-toggle" aria-pressed="false" data-filter-favorites>
+			<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+				<path d="@heartPath"></path>
+			</svg>
+			<span>Favoritos</span>
+			<span class="catalog-favorites-count" data-favorites-count hidden>0</span>
+		</button>
+	</div>
 </section>
 
 <div class="catalog-status">
