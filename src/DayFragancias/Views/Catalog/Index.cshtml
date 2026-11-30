@@ -84,7 +84,7 @@
 	<button type="button" class="catalog-reset" data-filter-reset hidden>Limpar filtros</button>
 </div>
 
-<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 catalog-grid" data-catalog-grid>
+<div class="row row-cols-2 row-cols-lg-4 g-3 g-sm-4 catalog-grid" data-catalog-grid>
 	@foreach (var (perfume, index) in perfumes.Select((perfume, index) => (perfume, index)))
 	{
 		var bottleImageUrl = Url.Content(perfume.BottleImagePath);

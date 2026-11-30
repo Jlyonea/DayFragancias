@@ -2062,6 +2062,103 @@ body.perfume-modal-open {
   background: #4b4b55;
 }
 
+/* Phones: two products per row with compact card content. */
+@media (max-width: 575.98px) {
+  .catalog-grid {
+    --bs-gutter-x: 0.75rem;
+    --bs-gutter-y: 0.75rem;
+  }
+
+  .perfume-card {
+    border-radius: 18px;
+  }
+
+  .perfume-card-open {
+    border-radius: 17px 17px 0 0;
+  }
+
+  .perfume-card:hover {
+    transform: none;
+  }
+
+  .perfume-card-image {
+    aspect-ratio: 1 / 1;
+    padding: 0.85rem;
+  }
+
+  .perfume-card-img-box {
+    inset: 0.85rem;
+    width: calc(100% - 1.7rem);
+    height: calc(100% - 1.7rem);
+  }
+
+  .perfume-card-body {
+    gap: 0.15rem;
+    padding: 0.65rem 0.75rem 0.75rem;
+  }
+
+  .perfume-card-brand {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+  }
+
+  .perfume-card-name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.92rem;
+    line-height: 1.25;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .perfume-card-family {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  .perfume-card-sizes {
+    font-size: 0.7rem;
+  }
+
+  .perfume-card-price {
+    padding-top: 0.3rem;
+    font-size: 1rem;
+  }
+
+  .perfume-card-price small {
+    font-size: 0.6rem;
+  }
+
+  .perfume-card-actions {
+    padding: 0 0.75rem 0.75rem;
+  }
+
+  .perfume-add-button {
+    padding: 0.5rem 0.5rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+  }
+
+  .catalog-grid .perfume-fav-button {
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .catalog-grid .perfume-fav-button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .catalog-grid .perfume-stock-badge {
+    left: 0.5rem;
+    top: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.56rem;
+  }
+}
+
 .perfume-card.is-sold-out .perfume-card-img {
   filter: grayscale(0.85);
   opacity: 0.55;

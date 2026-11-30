@@ -16,6 +16,7 @@
 	const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 	const addedFeedbackMs = 900;
 	const modalCloseFallbackMs = 500;
+	const mobileQuery = window.matchMedia('(max-width: 767.98px)');
 
 	let items = loadItems();
 
@@ -196,6 +197,10 @@
 	}
 
 	function openPanelForButton(button) {
+		if (mobileQuery.matches) {
+			return;
+		}
+
 		const modal = button.closest('.perfume-modal');
 		if (modal && !modal.hidden) {
 			openPanelAfterModalClose();
