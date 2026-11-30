@@ -1,0 +1,341 @@
+[
+  {
+    "id": 1,
+    "name": "Noir Absolu",
+    "brand": "Atelier Noir",
+    "gender": "Male",
+    "isFeatured": true,
+    "olfactoryFamily": "Amadeirado / Especiado",
+    "description": "Um amadeirado escuro e envolvente, com especiarias quentes que deixam um rastro elegante e misterioso.",
+    "concentration": "Eau de Parfum",
+    "longevity": "Alta (8h+)",
+    "bottleImagePath": "~/images/perfumes/male-1.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Pimenta-preta", "Cardamomo", "Bergamota" ],
+    "heartNotes": [ "Cedro", "Lavanda", "Noz-moscada" ],
+    "baseNotes": [ "Vetiver", "Patchouli", "Âmbar" ],
+    "occasions": [ "Noite", "Eventos formais", "Encontros" ],
+    "sizes": [
+      { "label": "Decant 5 ml", "price": 44.90, "stock": 8 },
+      { "label": "Decant 10 ml", "price": 74.90, "stock": 5 },
+      { "label": "Frasco 100 ml", "price": 289.90, "stock": 2 }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Brisa Cítrica",
+    "brand": "Maison Day",
+    "gender": "Male",
+    "isFeatured": true,
+    "olfactoryFamily": "Cítrico / Aromático",
+    "description": "Frescor imediato de cítricos com ervas aromáticas. Leve, limpo e perfeito para o calor.",
+    "concentration": "Eau de Toilette",
+    "longevity": "Moderada (4h a 6h)",
+    "bottleImagePath": "~/images/perfumes/male-2.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Limão-siciliano", "Grapefruit", "Hortelã" ],
+    "heartNotes": [ "Alecrim", "Gerânio", "Sálvia" ],
+    "baseNotes": [ "Almíscar branco", "Cedro" ],
+    "occasions": [ "Dia a dia", "Trabalho", "Verão" ],
+    "sizes": [
+      { "label": "Decant 5 ml", "price": 29.90, "stock": 12 },
+      { "label": "Decant 10 ml", "price": 49.90, "stock": 0 },
+      { "label": "Frasco 100 ml", "price": 179.90, "stock": 6 }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Oceano Azul",
+    "brand": "Ocean & Co.",
+    "gender": "Male",
+    "isFeatured": false,
+    "olfactoryFamily": "Aquático / Fresco",
+    "description": "Inspirado na brisa do mar, combina notas marinhas com um fundo amadeirado suave.",
+    "concentration": "Eau de Toilette",
+    "longevity": "Moderada (5h a 7h)",
+    "bottleImagePath": "~/images/perfumes/male-3.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Notas marinhas", "Tangerina", "Menta" ],
+    "heartNotes": [ "Jasmim-d'água", "Sálvia", "Gengibre" ],
+    "baseNotes": [ "Madeira flutuante", "Almíscar", "Musgo de carvalho" ],
+    "occasions": [ "Dia a dia", "Praia", "Esportes" ],
+    "sizes": [
+      { "label": "Decant 10 ml", "price": 59.90, "stock": 4 },
+      { "label": "Frasco 100 ml", "price": 219.90, "stock": 3 }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Couro Selvagem",
+    "brand": "Atelier Noir",
+    "gender": "Male",
+    "isFeatured": false,
+    "olfactoryFamily": "Couro / Amadeirado",
+    "description": "Couro marcante com toque defumado. Personalidade forte para quem quer ser lembrado.",
+    "concentration": "Parfum",
+    "longevity": "Muito alta (10h+)",
+    "bottleImagePath": "~/images/perfumes/male-4.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Açafrão", "Pimenta-rosa" ],
+    "heartNotes": [ "Couro", "Íris", "Tabaco" ],
+    "baseNotes": [ "Bétula defumada", "Sândalo", "Oud" ],
+    "occasions": [ "Noite", "Inverno", "Ocasiões especiais" ],
+    "sizes": [
+      { "label": "Decant 5 ml", "price": 54.90, "stock": 0 },
+      { "label": "Frasco 50 ml", "price": 349.90, "stock": 0 }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Vetiver Noturno",
+    "brand": "Maison Day",
+    "gender": "Male",
+    "isFeatured": false,
+    "olfactoryFamily": "Amadeirado / Terroso",
+    "description": "Vetiver profundo e terroso equilibrado com cítricos, sofisticado e versátil.",
+    "concentration": "Eau de Parfum",
+    "longevity": "Alta (7h a 9h)",
+    "bottleImagePath": "~/images/perfumes/male-1.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Bergamota", "Toranja" ],
+    "heartNotes": [ "Vetiver", "Pimenta", "Cedro" ],
+    "baseNotes": [ "Patchouli", "Fava tonka" ],
+    "occasions": [ "Trabalho", "Jantares", "Outono" ],
+    "sizes": [
+      { "label": "Decant 5 ml", "price": 39.90, "stock": 6 },
+      { "label": "Frasco 100 ml", "price": 259.90, "stock": 1 }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Âmbar Real",
+    "brand": "Atelier Noir",
+    "gender": "Male",
+    "isFeatured": false,
+    "olfactoryFamily": "Oriental / Ambarado",
+    "description": "Quente e opulento, o âmbar se mistura a resinas e baunilha para uma assinatura luxuosa.",
+    "concentration": "Eau de Parfum",
+    "longevity": "Muito alta (10h+)",
+    "bottleImagePath": "~/images/perfumes/male-2.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Canela", "Laranja amarga" ],
+    "heartNotes": [ "Âmbar", "Incenso", "Labdanum" ],
+    "baseNotes": [ "Baunilha", "Benjoim", "Sândalo" ],
+    "occasions": [ "Noite", "Inverno", "Festas" ],
+    "sizes": [
+      { "label": "Decant 10 ml", "price": 84.90, "stock": 2 },
+      { "label": "Frasco 100 ml", "price": 329.90, "stock": 2 }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Tabaco & Baunilha",
+    "brand": "Maison Day",
+    "gender": "Male",
+    "isFeatured": false,
+    "olfactoryFamily": "Oriental / Doce",
+    "description": "Folhas de tabaco adocicadas pela baunilha e pelo cacau. Aconchegante e sedutor.",
+    "concentration": "Eau de Parfum",
+    "longevity": "Alta (8h+)",
+    "bottleImagePath": "~/images/perfumes/male-3.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Folha de tabaco", "Especiarias" ],
+    "heartNotes": [ "Cacau", "Fava tonka", "Flor de tabaco" ],
+    "baseNotes": [ "Baunilha", "Frutas secas", "Madeiras" ],
+    "occasions": [ "Encontros", "Noite", "Inverno" ],
+    "sizes": [
+      { "label": "Decant 5 ml", "price": 47.90, "stock": 9 },
+      { "label": "Decant 10 ml", "price": 79.90, "stock": 7 },
+      { "label": "Frasco 100 ml", "price": 309.90, "stock": 4 }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Cedro Imperial",
+    "brand": "Ocean & Co.",
+    "gender": "Male",
+    "isFeatured": false,
+    "olfactoryFamily": "Amadeirado / Aromático",
+    "description": "Cedro nobre com lavanda e um toque de couro suave. Clássico moderno para qualquer hora.",
+    "concentration": "Eau de Toilette",
+    "longevity": "Moderada (5h a 7h)",
+    "bottleImagePath": "~/images/perfumes/male-4.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Lavanda", "Bergamota", "Limão" ],
+    "heartNotes": [ "Cedro do Atlas", "Gerânio" ],
+    "baseNotes": [ "Couro suave", "Almíscar", "Musgo" ],
+    "occasions": [ "Trabalho", "Dia a dia", "Reuniões" ],
+    "sizes": [
+      { "label": "Frasco 100 ml", "price": 239.90, "stock": 10 }
+    ]
+  },
+  {
+    "id": 101,
+    "name": "Rosa Encantada",
+    "brand": "Fleur Belle",
+    "gender": "Female",
+    "isFeatured": true,
+    "olfactoryFamily": "Floral / Frutado",
+    "description": "Rosas frescas com frutas vermelhas suculentas. Romântico, alegre e feminino.",
+    "concentration": "Eau de Parfum",
+    "longevity": "Alta (7h a 9h)",
+    "bottleImagePath": "~/images/perfumes/female-1.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Lichia", "Framboesa", "Bergamota" ],
+    "heartNotes": [ "Rosa damascena", "Peônia" ],
+    "baseNotes": [ "Almíscar", "Cedro branco" ],
+    "occasions": [ "Encontros", "Dia a dia", "Primavera" ],
+    "sizes": [
+      { "label": "Decant 5 ml", "price": 39.90, "stock": 10 },
+      { "label": "Decant 10 ml", "price": 64.90, "stock": 6 },
+      { "label": "Frasco 100 ml", "price": 249.90, "stock": 3 }
+    ]
+  },
+  {
+    "id": 102,
+    "name": "Baunilha Dourada",
+    "brand": "Maison Day",
+    "gender": "Female",
+    "isFeatured": true,
+    "olfactoryFamily": "Doce / Gourmand",
+    "description": "Baunilha cremosa com caramelo e um toque de amêndoas. Irresistível e aconchegante.",
+    "concentration": "Eau de Parfum",
+    "longevity": "Muito alta (10h+)",
+    "bottleImagePath": "~/images/perfumes/female-2.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Pera", "Amêndoa" ],
+    "heartNotes": [ "Caramelo", "Flor de laranjeira" ],
+    "baseNotes": [ "Baunilha", "Fava tonka", "Praliné" ],
+    "occasions": [ "Noite", "Inverno", "Festas" ],
+    "sizes": [
+      { "label": "Decant 5 ml", "price": 42.90, "stock": 5 },
+      { "label": "Frasco 100 ml", "price": 279.90, "stock": 4 }
+    ]
+  },
+  {
+    "id": 103,
+    "name": "Flor de Laranjeira",
+    "brand": "Fleur Belle",
+    "gender": "Female",
+    "isFeatured": false,
+    "olfactoryFamily": "Floral / Cítrico",
+    "description": "Luminoso e solar, une a flor de laranjeira a cítricos frescos. Leveza para o dia.",
+    "concentration": "Eau de Toilette",
+    "longevity": "Moderada (4h a 6h)",
+    "bottleImagePath": "~/images/perfumes/female-3.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Laranja", "Mandarina", "Neroli" ],
+    "heartNotes": [ "Flor de laranjeira", "Jasmim" ],
+    "baseNotes": [ "Almíscar branco", "Mel" ],
+    "occasions": [ "Dia a dia", "Trabalho", "Verão" ],
+    "sizes": [
+      { "label": "Decant 10 ml", "price": 52.90, "stock": 8 },
+      { "label": "Frasco 100 ml", "price": 199.90, "stock": 0 }
+    ]
+  },
+  {
+    "id": 104,
+    "name": "Paixão Escarlate",
+    "brand": "Atelier Noir",
+    "gender": "Female",
+    "isFeatured": false,
+    "olfactoryFamily": "Floral / Oriental",
+    "description": "Intenso e sensual: rosa vermelha, especiarias e âmbar em uma combinação ousada.",
+    "concentration": "Parfum",
+    "longevity": "Muito alta (10h+)",
+    "bottleImagePath": "~/images/perfumes/female-4.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Pimenta-rosa", "Cereja" ],
+    "heartNotes": [ "Rosa vermelha", "Jasmim sambac" ],
+    "baseNotes": [ "Âmbar", "Patchouli", "Baunilha" ],
+    "occasions": [ "Noite", "Ocasiões especiais", "Encontros" ],
+    "sizes": [
+      { "label": "Decant 5 ml", "price": 49.90, "stock": 2 },
+      { "label": "Frasco 50 ml", "price": 319.90, "stock": 1 }
+    ]
+  },
+  {
+    "id": 105,
+    "name": "Pétalas de Cereja",
+    "brand": "Fleur Belle",
+    "gender": "Female",
+    "isFeatured": false,
+    "olfactoryFamily": "Floral / Doce",
+    "description": "Flor de cerejeira delicada com notas açucaradas. Doce na medida certa.",
+    "concentration": "Eau de Parfum",
+    "longevity": "Alta (6h a 8h)",
+    "bottleImagePath": "~/images/perfumes/female-1.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Cereja", "Amêndoa amarga" ],
+    "heartNotes": [ "Flor de cerejeira", "Rosa" ],
+    "baseNotes": [ "Baunilha", "Almíscar", "Sândalo" ],
+    "occasions": [ "Dia a dia", "Passeios", "Primavera" ],
+    "sizes": [
+      { "label": "Decant 5 ml", "price": 36.90, "stock": 0 },
+      { "label": "Frasco 100 ml", "price": 229.90, "stock": 0 }
+    ]
+  },
+  {
+    "id": 106,
+    "name": "Jasmim Solar",
+    "brand": "Maison Day",
+    "gender": "Female",
+    "isFeatured": false,
+    "olfactoryFamily": "Floral / Solar",
+    "description": "Jasmim radiante com coco e um fundo cremoso. Sensação de sol na pele.",
+    "concentration": "Eau de Parfum",
+    "longevity": "Alta (7h a 9h)",
+    "bottleImagePath": "~/images/perfumes/female-2.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Bergamota", "Coco" ],
+    "heartNotes": [ "Jasmim", "Ylang-ylang", "Tiaré" ],
+    "baseNotes": [ "Baunilha", "Sândalo" ],
+    "occasions": [ "Verão", "Praia", "Festas ao ar livre" ],
+    "sizes": [
+      { "label": "Decant 5 ml", "price": 41.90, "stock": 7 },
+      { "label": "Decant 10 ml", "price": 69.90, "stock": 5 },
+      { "label": "Frasco 100 ml", "price": 269.90, "stock": 5 }
+    ]
+  },
+  {
+    "id": 107,
+    "name": "Frutas Vermelhas",
+    "brand": "Fleur Belle",
+    "gender": "Female",
+    "isFeatured": false,
+    "olfactoryFamily": "Frutado / Doce",
+    "description": "Explosão de morango, amora e groselha. Divertido, vibrante e jovial.",
+    "concentration": "Eau de Toilette",
+    "longevity": "Moderada (4h a 6h)",
+    "bottleImagePath": "~/images/perfumes/female-3.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Morango", "Amora", "Groselha" ],
+    "heartNotes": [ "Peônia", "Magnólia" ],
+    "baseNotes": [ "Algodão-doce", "Almíscar" ],
+    "occasions": [ "Dia a dia", "Faculdade", "Passeios" ],
+    "sizes": [
+      { "label": "Frasco 100 ml", "price": 189.90, "stock": 12 }
+    ]
+  },
+  {
+    "id": 108,
+    "name": "Lírio Branco",
+    "brand": "Maison Day",
+    "gender": "Female",
+    "isFeatured": false,
+    "olfactoryFamily": "Floral / Atalcado",
+    "description": "Elegante e limpo, com lírio, íris e um fundo atalcado. Sofisticação discreta.",
+    "concentration": "Eau de Parfum",
+    "longevity": "Alta (7h a 9h)",
+    "bottleImagePath": "~/images/perfumes/female-4.svg",
+    "boxImagePath": null,
+    "topNotes": [ "Aldeídos", "Bergamota" ],
+    "heartNotes": [ "Lírio", "Íris", "Muguet" ],
+    "baseNotes": [ "Almíscar", "Talco", "Cedro" ],
+    "occasions": [ "Trabalho", "Eventos formais", "Casamentos" ],
+    "sizes": [
+      { "label": "Decant 5 ml", "price": 45.90, "stock": 6 },
+      { "label": "Frasco 100 ml", "price": 299.90, "stock": 2 }
+    ]
+  }
+]

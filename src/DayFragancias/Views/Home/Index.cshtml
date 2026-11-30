@@ -1,69 +1,27 @@
 @model HomeViewModel
-@using System.Globalization
 @{
-    ViewData["Title"] = "Início";
-    ViewData["Theme"] = "theme-home theme-landing";
-    var priceCulture = CultureInfo.GetCultureInfo("pt-BR");
-    var featuredGroups = new[]
-    {
-        (Label: "Masculino", Action: "Male", CssClass: "featured-group-male", Perfumes: Model.FeaturedMalePerfumes),
-        (Label: "Feminino", Action: "Female", CssClass: "featured-group-female", Perfumes: Model.FeaturedFemalePerfumes)
-    };
+	ViewData["Title"] = "Início";
+	ViewData["Theme"] = "theme-home theme-landing";
 }
 
-@if (featuredGroups.Any(group => group.Perfumes.Count > 0))
-{
-    <section class="featured" aria-labelledby="featured-title">
-        <h2 class="featured-title" id="featured-title">Em destaque</h2>
-
-        <div class="featured-groups">
-            @foreach (var group in featuredGroups)
-            {
-                <div class="featured-group @group.CssClass">
-                    @foreach (var perfume in group.Perfumes)
-                    {
-                        var bottleImageUrl = Url.Content(perfume.BottleImagePath);
-                        var invariantPrice = perfume.Price.ToString(CultureInfo.InvariantCulture);
-                        <article class="featured-card">
-                            <a class="featured-card-link" asp-area="" asp-controller="Catalog" asp-action="@group.Action" asp-fragment="perfume-@perfume.Id">
-                                <span class="featured-card-image">
-                                    <img src="@bottleImageUrl" alt="@perfume.Name" loading="lazy" />
-                                </span>
-                                <span class="featured-card-body">
-                                    <span class="featured-card-tag">@group.Label</span>
-                                    <span class="featured-card-name">@perfume.Name</span>
-                                    <span class="featured-card-price">@perfume.Price.ToString("C", priceCulture)</span>
-                                </span>
-                            </a>
-                            <button type="button" class="featured-card-add" data-cart-add data-cart-id="@perfume.Id" data-cart-name="@perfume.Name" data-cart-price="@invariantPrice" data-cart-image="@bottleImageUrl" aria-label="Adicionar @perfume.Name ao carrinho" title="Adicionar ao carrinho">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
-                                    <path d="M12 5v14M5 12h14"></path>
-                                </svg>
-                            </button>
-                        </article>
-                    }
-                </div>
-            }
-        </div>
-    </section>
-}
+<partial name="_FeaturedPerfumes" model="Model" />
 
 <section class="landing">
-    <div class="landing-intro">
-        <h1 class="landing-title">Encontre a sua fragrância</h1>
-        <p class="landing-subtitle">Escolha uma coleção e descubra perfumes que combinam com você.</p>
-    </div>
+	<div class="landing-intro">
+		<h1 class="landing-title">Encontre a sua fragrância</h1>
+		<p class="landing-subtitle">Escolha uma coleção e descubra perfumes que combinam com você.</p>
+	</div>
 
-    <div class="landing-choices">
-        <a class="landing-choice landing-choice-male" asp-area="" asp-controller="Catalog" asp-action="Male">
-            <span class="landing-choice-label">Masculino</span>
-            <span class="landing-choice-text">Amadeirados, especiados e marcantes</span>
-            <span class="landing-choice-cta">Ver catálogo &rarr;</span>
-        </a>
-        <a class="landing-choice landing-choice-female" asp-area="" asp-controller="Catalog" asp-action="Female">
-            <span class="landing-choice-label">Feminino</span>
-            <span class="landing-choice-text">Florais, frutados e doces</span>
-            <span class="landing-choice-cta">Ver catálogo &rarr;</span>
-        </a>
-    </div>
+	<div class="landing-choices">
+		<a class="landing-choice landing-choice-male" asp-area="" asp-controller="Catalog" asp-action="Male">
+			<span class="landing-choice-label">Masculino</span>
+			<span class="landing-choice-text">Amadeirados, especiados e marcantes</span>
+			<span class="landing-choice-cta">Ver catálogo &rarr;</span>
+		</a>
+		<a class="landing-choice landing-choice-female" asp-area="" asp-controller="Catalog" asp-action="Female">
+			<span class="landing-choice-label">Feminino</span>
+			<span class="landing-choice-text">Florais, frutados e doces</span>
+			<span class="landing-choice-cta">Ver catálogo &rarr;</span>
+		</a>
+	</div>
 </section>

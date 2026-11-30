@@ -1,3 +1,5 @@
+using DayFragancias.Domain.Entities;
+
 namespace DayFragancias.Models;
 
 public class PerfumeViewModel
@@ -6,11 +8,27 @@ public class PerfumeViewModel
 
     public string Name { get; init; } = string.Empty;
 
+    public string Brand { get; init; } = string.Empty;
+
+    public PerfumeGender Gender { get; init; }
+
+    public bool IsFeatured { get; init; }
+
     public string OlfactoryFamily { get; init; } = string.Empty;
 
     public string Description { get; init; } = string.Empty;
 
-    public decimal Price { get; init; }
+    public IReadOnlyList<PerfumeSizeViewModel> Sizes { get; init; } = [];
+
+    public decimal Price => Sizes.Count > 0 ? Sizes.Min(size => size.Price) : 0m;
+
+    public bool HasMultiplePrices => Sizes.Select(size => size.Price).Distinct().Count() > 1;
+
+    public bool IsAvailable => Sizes.Any(size => size.IsAvailable);
+
+    public bool IsLowStock => IsAvailable && Sizes.Where(size => size.IsAvailable).All(size => size.IsLowStock);
+
+    public PerfumeSizeViewModel? DefaultSize => Sizes.FirstOrDefault(size => size.IsAvailable) ?? Sizes.FirstOrDefault();
 
     public string BottleImagePath { get; init; } = string.Empty;
 

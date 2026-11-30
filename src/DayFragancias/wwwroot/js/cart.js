@@ -23,11 +23,21 @@
 		try {
 			const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
 			return Array.isArray(stored)
-				? stored.filter((item) => item && item.id && item.quantity > 0 && Number.isFinite(item.price))
+				? stored
+					.filter((item) => item && item.id && item.quantity > 0 && Number.isFinite(item.price))
+					.map((item) => ({ ...item, key: item.key || buildKey(item.id, item.size) }))
 				: [];
 		} catch {
 			return [];
 		}
+	}
+
+	function buildKey(id, size) {
+		return `${id}|${size || ''}`;
+	}
+
+	function getMaxQuantity(item) {
+		return Number.isFinite(item.stock) && item.stock > 0 ? item.stock : Infinity;
 	}
 
 	function saveItems() {
@@ -63,7 +73,7 @@
 	function createItemElement(item) {
 		const li = document.createElement('li');
 		li.className = 'cart-item';
-		li.dataset.cartItemId = item.id;
+		li.dataset.cartItemId = item.key;
 
 		const image = document.createElement('img');
 		image.className = 'cart-item-image';
@@ -78,7 +88,7 @@
 
 		const price = document.createElement('div');
 		price.className = 'cart-item-price';
-		price.textContent = formatPrice(item.price);
+		price.textContent = [item.size, formatPrice(item.price)].filter(Boolean).join(' \u00b7 ');
 
 		const controls = document.createElement('div');
 		controls.className = 'cart-item-controls';
@@ -87,10 +97,16 @@
 		quantity.className = 'cart-item-quantity';
 		quantity.textContent = item.quantity;
 
+		const increaseButton = createButton('cart-qty-button', 'increase', `Aumentar quantidade de ${item.name}`, '+');
+		increaseButton.disabled = item.quantity >= getMaxQuantity(item);
+		if (increaseButton.disabled) {
+			increaseButton.title = 'Limite do estoque';
+		}
+
 		controls.append(
 			createButton('cart-qty-button', 'decrease', `Diminuir quantidade de ${item.name}`, '\u2212'),
 			quantity,
-			createButton('cart-qty-button', 'increase', `Aumentar quantidade de ${item.name}`, '+'),
+			increaseButton,
 			createButton('cart-item-remove', 'remove', `Remover ${item.name} do carrinho`, 'Remover'));
 
 		info.append(name, price, controls);
@@ -137,18 +153,31 @@
 	function addItem(button) {
 		const id = button.dataset.cartId;
 		const price = Number.parseFloat(button.dataset.cartPrice);
-		if (!id || !Number.isFinite(price)) {
+		if (!id || !Number.isFinite(price) || button.disabled) {
 			return;
 		}
 
-		const existing = items.find((item) => item.id === id);
+		const size = button.dataset.cartSize || '';
+		const stock = Number.parseInt(button.dataset.cartStock, 10);
+		const key = buildKey(id, size);
+		const existing = items.find((item) => item.key === key);
 		if (existing) {
+			existing.stock = Number.isFinite(stock) ? stock : existing.stock;
+			if (existing.quantity >= getMaxQuantity(existing)) {
+				openPanelForButton(button);
+				return;
+			}
+
 			existing.quantity += 1;
 		} else {
 			items.push({
+				key,
 				id,
 				name: button.dataset.cartName || '',
+				brand: button.dataset.cartBrand || '',
+				size,
 				price,
+				stock: Number.isFinite(stock) ? stock : null,
 				image: button.dataset.cartImage || '',
 				quantity: 1
 			});
@@ -163,6 +192,10 @@
 
 		document.dispatchEvent(new CustomEvent('cart:item-added', { detail: { id } }));
 
+		openPanelForButton(button);
+	}
+
+	function openPanelForButton(button) {
 		const modal = button.closest('.perfume-modal');
 		if (modal && !modal.hidden) {
 			openPanelAfterModalClose();
@@ -184,23 +217,23 @@
 		window.setTimeout(open, modalCloseFallbackMs);
 	}
 
-	function changeQuantity(id, delta) {
-		const item = items.find((entry) => entry.id === id);
+	function changeQuantity(key, delta) {
+		const item = items.find((entry) => entry.key === key);
 		if (!item) {
 			return;
 		}
 
-		item.quantity += delta;
+		item.quantity = Math.min(item.quantity + delta, getMaxQuantity(item));
 		if (item.quantity <= 0) {
-			items = items.filter((entry) => entry.id !== id);
+			items = items.filter((entry) => entry.key !== key);
 		}
 
 		saveItems();
 		render();
 	}
 
-	function removeItem(id) {
-		items = items.filter((entry) => entry.id !== id);
+	function removeItem(key) {
+		items = items.filter((entry) => entry.key !== key);
 		saveItems();
 		render();
 	}
@@ -216,10 +249,22 @@
 	}
 
 	function buildWhatsAppMessage() {
-		const lines = items.map((item) =>
-			`${item.quantity}x ${item.name} - ${formatPrice(item.price * item.quantity)}`);
+		const lines = items.map((item, index) => {
+			const title = [item.name, item.brand && `(${item.brand})`].filter(Boolean).join(' ');
+			const details = [item.size, `${item.quantity}x ${formatPrice(item.price)}`].filter(Boolean).join(' | ');
+			return `${index + 1}. *${title}*\n   ${details} = ${formatPrice(item.price * item.quantity)}`;
+		});
 
-		return `Olá, tenho interesse nestes produtos:\n${lines.join('\n')}\n\nTotal: ${formatPrice(getTotal())}`;
+		const count = getCount();
+		return [
+			'Ol\u00e1! Vim pelo site da *DayFragancias* e tenho interesse nestes produtos:',
+			'',
+			...lines,
+			'',
+			`*Total (${count} ${count === 1 ? 'item' : 'itens'}): ${formatPrice(getTotal())}*`,
+			'',
+			'Poderia confirmar a disponibilidade e as formas de pagamento e entrega?'
+		].join('\n');
 	}
 
 	function sendToWhatsApp() {
@@ -262,6 +307,9 @@
 
 	sendButton.addEventListener('click', sendToWhatsApp);
 	clearButton.addEventListener('click', clearItems);
+
+	panel.addEventListener('show.bs.offcanvas', () => document.body.classList.add('cart-open'));
+	panel.addEventListener('hidden.bs.offcanvas', () => document.body.classList.remove('cart-open'));
 
 	window.addEventListener('storage', (event) => {
 		if (event.key === storageKey) {

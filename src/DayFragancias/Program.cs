@@ -1,7 +1,11 @@
+using DayFragancias.Application.Interfaces;
+using DayFragancias.Infrastructure.Catalog;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<IPerfumeCatalog, JsonPerfumeCatalog>();
 
 var app = builder.Build();
 
