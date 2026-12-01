@@ -1,0 +1,101 @@
+@model PerfumeFormViewModel
+@using DayFragrancias.Services
+@{
+	var isEdit = Model.Id.HasValue;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-3">
+	<div class="col-md-8">
+		<label asp-for="Name" class="form-label"></label>
+		<input asp-for="Name" class="form-control" />
+		<span asp-validation-for="Name" class="text-danger small"></span>
+	</div>
+	<div class="col-md-4">
+		<label asp-for="Gender" class="form-label"></label>
+		<select asp-for="Gender" class="form-select">
+			<option value="">Selecione...</option>
+			<option value="@PerfumeGender.Male">Masculino</option>
+			<option value="@PerfumeGender.Female">Feminino</option>
+		</select>
+		<span asp-validation-for="Gender" class="text-danger small"></span>
+	</div>
+
+	<div class="col-md-4">
+		<label asp-for="OlfactoryFamily" class="form-label"></label>
+		<input asp-for="OlfactoryFamily" class="form-control" placeholder="Ex.: Amadeirado / Especiado" />
+		<span asp-validation-for="OlfactoryFamily" class="text-danger small"></span>
+	</div>
+	<div class="col-md-3">
+		<label asp-for="Concentration" class="form-label"></label>
+		<input asp-for="Concentration" class="form-control" placeholder="Ex.: Eau de Parfum" />
+		<span asp-validation-for="Concentration" class="text-danger small"></span>
+	</div>
+	<div class="col-md-3">
+		<label asp-for="Longevity" class="form-label"></label>
+		<input asp-for="Longevity" class="form-control" placeholder="Ex.: Alta (8h+)" />
+		<span asp-validation-for="Longevity" class="text-danger small"></span>
+	</div>
+	<div class="col-md-2">
+		<label asp-for="Price" class="form-label"></label>
+		<input asp-for="Price" class="form-control" inputmode="decimal" placeholder="289,90" />
+		<span asp-validation-for="Price" class="text-danger small"></span>
+	</div>
+
+	<div class="col-12">
+		<label asp-for="Description" class="form-label"></label>
+		<textarea asp-for="Description" class="form-control" rows="3"></textarea>
+		<span asp-validation-for="Description" class="text-danger small"></span>
+	</div>
+
+	<div class="col-md-4">
+		<label asp-for="TopNotes" class="form-label"></label>
+		<input asp-for="TopNotes" class="form-control" placeholder="Ex.: Bergamota, Cardamomo" />
+		<span asp-validation-for="TopNotes" class="text-danger small"></span>
+	</div>
+	<div class="col-md-4">
+		<label asp-for="HeartNotes" class="form-label"></label>
+		<input asp-for="HeartNotes" class="form-control" placeholder="Ex.: Cedro, Lavanda" />
+		<span asp-validation-for="HeartNotes" class="text-danger small"></span>
+	</div>
+	<div class="col-md-4">
+		<label asp-for="BaseNotes" class="form-label"></label>
+		<input asp-for="BaseNotes" class="form-control" placeholder="Ex.: Vetiver, Âmbar" />
+		<span asp-validation-for="BaseNotes" class="text-danger small"></span>
+	</div>
+	<div class="col-12">
+		<label asp-for="Occasions" class="form-label"></label>
+		<input asp-for="Occasions" class="form-control" placeholder="Ex.: Noite, Encontros, Inverno" />
+		<span asp-validation-for="Occasions" class="text-danger small"></span>
+		<div class="form-text">Nas notas e ocasiões, separe os itens por vírgula.</div>
+	</div>
+
+	<div class="col-md-6">
+		<label asp-for="BottleImage" class="form-label"></label>
+		@if (Model.CurrentBottleImagePath is not null)
+		{
+			<div class="mb-2"><img src="@Url.Content(Model.CurrentBottleImagePath)" alt="Foto atual do frasco" class="admin-preview" /></div>
+		}
+		<input asp-for="BottleImage" type="file" class="form-control" accept="@ImageFileValidator.AcceptAttribute" />
+		<div class="form-text">@(isEdit ? "Envie só se quiser trocar. " : "Obrigatória. ")JPG, PNG ou WEBP até 5 MB.</div>
+		<span asp-validation-for="BottleImage" class="text-danger small"></span>
+	</div>
+	<div class="col-md-6">
+		<label asp-for="BoxImage" class="form-label"></label>
+		@if (Model.CurrentBoxImagePath is not null)
+		{
+			<div class="mb-2"><img src="@Url.Content(Model.CurrentBoxImagePath)" alt="Foto atual da caixa" class="admin-preview" /></div>
+		}
+		<input asp-for="BoxImage" type="file" class="form-control" accept="@ImageFileValidator.AcceptAttribute" />
+		<div class="form-text">Opcional. JPG, PNG ou WEBP até 5 MB.</div>
+		<span asp-validation-for="BoxImage" class="text-danger small"></span>
+		@if (Model.CurrentBoxImagePath is not null)
+		{
+			<div class="form-check mt-2">
+				<input asp-for="RemoveBoxImage" class="form-check-input" />
+				<label asp-for="RemoveBoxImage" class="form-check-label"></label>
+			</div>
+		}
+	</div>
+</div>
