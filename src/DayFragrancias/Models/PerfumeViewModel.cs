@@ -12,6 +12,8 @@ public class PerfumeViewModel
 
     public PerfumeGender Gender { get; init; }
 
+    public string GenderLabel => Gender == PerfumeGender.Female ? "Feminino" : "Masculino";
+
     public bool IsFeatured { get; init; }
 
     public string OlfactoryFamily { get; init; } = string.Empty;
@@ -37,6 +39,12 @@ public class PerfumeViewModel
     public string Concentration { get; init; } = string.Empty;
 
     public string Longevity { get; init; } = string.Empty;
+
+    public string Projection { get; init; } = string.Empty;
+
+    public IReadOnlyList<string> Seasons { get; init; } = [];
+
+    public IReadOnlyList<string> TimesOfDay { get; init; } = [];
 
     public IReadOnlyList<string> TopNotes { get; init; } = [];
 

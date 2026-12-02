@@ -1,0 +1,1383 @@
+/* Seller hub: lookup catalog for the seller (no cart). Loaded only by _SellerLayout, on top of storefront.css. */
+
+/* ---------- Header ---------- */
+.seller-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 1.6rem;
+  margin-right: auto;
+  padding: 0 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.seller-logout-form {
+  margin: 0;
+}
+
+.seller-logout-button {
+  margin-left: 0.5rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.seller-logout-button:hover,
+.seller-logout-button:focus-visible {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+/* The header wraps instead of pushing the page sideways on narrow widths. */
+.seller-app .site-header .navbar > .container {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+
+.seller-app .site-header .navbar-collapse {
+  margin-left: auto;
+}
+
+/* Without the page title, keep a small gap between the header and the filters. */
+.seller-app .catalog-toolbar {
+  margin-top: 1rem;
+}
+
+@media (max-width: 575.98px) {
+  .seller-logout-button {
+	margin: 0.5rem 0 0.25rem 0.9rem;
+  }
+}
+
+/* ---------- Login ---------- */
+.seller-login {
+  display: grid;
+  place-items: center;
+  padding: 3rem 0;
+}
+
+.seller-login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(420px, 100%);
+  padding: 2rem;
+  border: 1px solid var(--sf-card-border);
+  border-radius: 24px;
+  background: var(--sf-card-bg);
+  box-shadow: var(--sf-card-shadow);
+}
+
+.seller-login-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: calc(1.6rem / var(--sf-text-scale, 1));
+}
+
+.seller-login-text {
+  margin: 0 0 0.5rem;
+  color: var(--sf-muted);
+}
+
+.seller-login-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+}
+
+.seller-login-input {
+  height: 3.25rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--sf-card-border);
+  border-radius: 14px;
+  font-size: 1.4rem;
+  letter-spacing: 0.3em;
+  color: var(--sf-text);
+  background: var(--sf-chip-bg);
+}
+
+.seller-login-input:focus {
+  outline: none;
+  border-color: var(--sf-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sf-accent) 25%, transparent);
+}
+
+.seller-login-error {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #dc3545;
+}
+
+.seller-login-button {
+  height: 3.25rem;
+  margin-top: 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: linear-gradient(90deg, var(--sf-accent), var(--sf-accent-2));
+  cursor: pointer;
+}
+
+.seller-login-button:focus-visible {
+  outline: 3px solid var(--sf-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Catalog cards ---------- */
+/* Cards have no action row, so the open button keeps all corners rounded. */
+.seller-card .perfume-card-open {
+  border-radius: 21px;
+}
+
+.seller-card-stock {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.seller-card-stock small {
+  font-weight: 600;
+  color: var(--sf-muted);
+}
+
+.seller-card-stock.is-in-stock {
+  color: #1f9d55;
+}
+
+.seller-card-stock.is-low {
+  color: #ff7a00;
+}
+
+.seller-card-stock.is-sold-out {
+  color: #dc3545;
+}
+
+.theme-male .seller-card-stock.is-in-stock {
+  color: #4ade80;
+}
+
+@media (max-width: 575.98px) {
+  .seller-card .perfume-card-open {
+	border-radius: 17px;
+  }
+
+  .seller-card-stock {
+	font-size: 0.72rem;
+  }
+
+  .seller-card-stock small {
+	display: block;
+  }
+}
+
+/* ---------- Product modal: price and stock per size ---------- */
+.seller-stock-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--sf-card-border);
+  border-radius: 14px;
+  font-size: 0.95rem;
+}
+
+.seller-stock-table th,
+.seller-stock-table td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--sf-card-border);
+  text-align: left;
+}
+
+.seller-stock-table tbody tr:last-child th,
+.seller-stock-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.seller-stock-table thead th {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+  background: var(--sf-chip-bg);
+}
+
+.seller-stock-table tbody th {
+  font-weight: 700;
+}
+
+.seller-stock-table td:nth-child(2) {
+  font-weight: 800;
+}
+
+.seller-stock-units {
+  font-weight: 800;
+}
+
+.seller-stock-table tr.is-in-stock .seller-stock-units {
+  color: #1f9d55;
+}
+
+.theme-male .seller-stock-table tr.is-in-stock .seller-stock-units {
+  color: #4ade80;
+}
+
+.seller-stock-table tr.is-low .seller-stock-units {
+  color: #ff7a00;
+}
+
+.seller-stock-table tr.is-sold-out {
+  opacity: 0.55;
+}
+
+.seller-stock-table tr.is-sold-out .seller-stock-units {
+  color: #dc3545;
+}
+
+.seller-detail-actions {
+  margin-top: 0.5rem;
+}
+
+.seller-detail-actions-text {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--sf-muted);
+}
+
+/* ---------- Tablet in portrait (target: 1320 x 2112, used standing up) ---------- */
+/* Covers the tablet CSS width for common pixel ratios (660, 880 or 1320px) without touching phones or landscape screens. */
+@media (orientation: portrait) and (min-width: 600px) and (max-width: 1439.98px) {
+  /* Everything is sized in rem, so the root size scales the whole layout to the screen. */
+  html:has(> body.seller-app) {
+	font-size: calc(16px * var(--sf-text-scale));
+  }
+
+  body.seller-app {
+	font-size: 1.05rem;
+  }
+
+  .seller-app .container {
+	max-width: none;
+	padding-inline: 1.5rem;
+  }
+
+  /* The header scrolls away; search and filters stay pinned at the top. */
+  body.seller-app .site-header {
+	position: static;
+  }
+
+  .seller-app .site-header .navbar {
+	padding-top: 1.1rem;
+	padding-bottom: 1.1rem;
+  }
+
+  .seller-app .site-nav .nav-link {
+	padding: 0.75rem 1rem !important;
+	font-size: 0.95rem;
+  }
+
+  .seller-app .seller-logout-button {
+	padding: 0.6rem 1.25rem;
+	font-size: 0.85rem;
+  }
+
+  .seller-app .catalog-toolbar {
+	position: sticky;
+	top: 0.75rem;
+	z-index: 1020;
+	gap: 1rem;
+	padding: 1.25rem;
+  }
+
+  .seller-app .catalog-search {
+	flex: 1 1 0;
+	min-width: 0;
+  }
+
+  .seller-app .catalog-search svg {
+	left: 1.2rem;
+	width: 1.5rem;
+	height: 1.5rem;
+  }
+
+  .seller-app .catalog-search input,
+  .seller-app .catalog-select select,
+  .seller-app .catalog-favorites-toggle,
+  .seller-app .catalog-filters-toggle {
+	height: 3.75rem;
+	font-size: 1.2rem;
+  }
+
+  .seller-app .catalog-search input {
+	padding-left: 3.4rem;
+  }
+
+  .seller-app .catalog-filters-toggle {
+	gap: 0.6rem;
+	padding: 0 1.25rem;
+  }
+
+  .seller-app .catalog-filters-toggle svg {
+	width: 1.4rem;
+	height: 1.4rem;
+  }
+
+  .seller-app .catalog-filters-count {
+	min-width: 1.6rem;
+	height: 1.6rem;
+	font-size: 0.85rem;
+	line-height: 1.6rem;
+  }
+
+  /* Rows: brand / family / occasion, then sort / favorites, then the two checkboxes. */
+  .seller-app .catalog-filters {
+	flex: 1 1 100%;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 1rem;
+	padding-top: 1rem;
+  }
+
+  .seller-app .catalog-toolbar.is-filters-open .catalog-filters {
+	display: grid;
+  }
+
+  .seller-app .catalog-filters > * {
+	grid-column: span 3;
+  }
+
+  .seller-app .catalog-filters > .catalog-multiselect {
+	grid-column: span 2;
+  }
+
+  .seller-app .catalog-filters .catalog-select select {
+	min-width: 0;
+  }
+
+  .seller-app .catalog-multiselect-summary {
+	min-width: 0;
+	height: 3.75rem;
+	font-size: 1.2rem;
+  }
+
+  .seller-app .catalog-multiselect-panel {
+	width: 100%;
+	max-width: none;
+	max-height: 50vh;
+  }
+
+  .seller-app .catalog-multiselect-option {
+	padding: 0.9rem 1rem;
+	font-size: 1.2rem;
+  }
+
+  .seller-app .catalog-multiselect-option input {
+	width: 1.5rem;
+	height: 1.5rem;
+  }
+
+  .seller-app .catalog-check {
+	justify-content: center;
+	height: 3.75rem;
+	border: 1px solid var(--sf-card-border);
+	border-radius: 999px;
+	font-size: 1.2rem;
+	background: var(--sf-chip-bg);
+  }
+
+  .seller-app .catalog-check input {
+	width: 1.5rem;
+	height: 1.5rem;
+  }
+
+  .seller-app .catalog-filters .catalog-favorites-toggle {
+	justify-content: center;
+  }
+
+  .seller-app .catalog-results,
+  .seller-app .catalog-reset {
+	font-size: 1.1rem;
+  }
+
+  /* Three products per row. */
+  .seller-app .seller-grid {
+	--bs-gutter-x: 1rem;
+	--bs-gutter-y: 1rem;
+  }
+
+  .seller-app .seller-grid > .col {
+	width: 33.33333333%;
+  }
+
+  /* Touch screen: no hover lift. */
+  .seller-app .perfume-card:hover {
+	transform: none;
+  }
+
+  .seller-app .perfume-card:hover::after {
+	opacity: 0;
+  }
+
+  .seller-app .perfume-card-image {
+	aspect-ratio: 1 / 1;
+	padding: 1.1rem;
+  }
+
+  .seller-app .perfume-card-body {
+	gap: 0.25rem;
+	padding: 0.85rem 1rem 1rem;
+  }
+
+  .seller-app .perfume-card-name {
+	font-size: 1.1rem;
+	line-height: 1.25;
+  }
+
+  .seller-app .perfume-card-family {
+	font-size: 0.72rem;
+  }
+
+  .seller-app .perfume-card-price {
+	font-size: 1.3rem;
+  }
+
+  .seller-app .seller-card-stock {
+	font-size: 0.9rem;
+  }
+
+  .seller-app .seller-card-stock small {
+	display: block;
+  }
+
+  .seller-app .seller-card .perfume-fav-button {
+	width: 2.75rem;
+	height: 2.75rem;
+  }
+
+  /* Modal: one column, almost full screen, larger text for reading while standing. */
+  .seller-app .perfume-modal {
+	padding: 1.25rem;
+  }
+
+  .seller-app .perfume-modal-panel {
+	width: 100%;
+	max-height: calc(100vh - 2.5rem);
+  }
+
+  .seller-app .perfume-modal-close {
+	width: 3.25rem;
+	height: 3.25rem;
+  }
+
+  .seller-app .perfume-modal-close svg {
+	width: 1.35rem;
+	height: 1.35rem;
+  }
+
+  .seller-app .perfume-detail {
+	grid-template-columns: 1fr;
+  }
+
+  .seller-app .perfume-detail-image {
+	padding: 2rem;
+  }
+
+  .seller-app .perfume-gallery-img {
+	max-height: 504px;
+  }
+
+  .seller-app .perfume-detail-info {
+	padding: 2rem 2.25rem;
+	font-size: 1.05rem;
+  }
+
+  .seller-app .seller-stock-table {
+	font-size: 1.1rem;
+  }
+
+  .seller-app .seller-stock-table th,
+  .seller-app .seller-stock-table td {
+	padding: 0.85rem 1.1rem;
+  }
+
+  .seller-app .perfume-chip {
+	font-size: 0.95rem;
+  }
+
+  .seller-app .perfume-occasion-list {
+	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+	gap: 0.65rem;
+  }
+
+  .seller-app .perfume-occasion-icon {
+	width: 2.9rem;
+	height: 2.9rem;
+  }
+
+  .seller-app .perfume-occasion-name {
+	font-size: 1.1rem;
+  }
+
+  /* Fact sheet in 3 columns so all key facts fit above the stock table. */
+  .seller-app .perfume-facts {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.75rem;
+  }
+
+  .seller-app .perfume-fact-value {
+	font-size: 1.1rem;
+  }
+
+  .seller-app .perfume-fact-option {
+	font-size: 0.95rem;
+	padding: 0.4rem 0.85rem;
+  }
+
+  .seller-app .perfume-note-list {
+	gap: 0.65rem;
+  }
+
+  .seller-app .perfume-note-art {
+	width: 3.75rem;
+	height: 3.75rem;
+  }
+
+  .seller-app .perfume-note-name {
+	font-size: 1rem;
+  }
+
+  .seller-app .gender-switch-option {
+	padding: 0.85rem 1.6rem;
+	font-size: 1rem;
+  }
+
+  /* Landing: the gender choices fill the tall screen. */
+  .seller-landing .landing-choice {
+	min-height: 30vh;
+  }
+}
+
+/* Large tablet in portrait (1320px wide at pixel ratio 1): same layout, scaled up. */
+@media (orientation: portrait) and (min-width: 1000px) and (max-width: 1439.98px) {
+  html:has(> body.seller-app) {
+	font-size: calc(20px * var(--sf-text-scale));
+  }
+
+  .seller-app .container {
+	padding-inline: 2rem;
+  }
+}
+
+/* ---------- Presentation queue: long-press selection ---------- */
+.seller-app .seller-card {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.seller-app .seller-card img {
+  -webkit-user-drag: none;
+}
+
+.seller-app .seller-card.is-pressing {
+  transform: scale(0.96);
+  transition-duration: 0.9s;
+  transition-timing-function: ease-out;
+}
+
+.seller-select-check {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 4;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  color: transparent;
+  background: rgba(10, 10, 14, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  transition: background-color 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.seller-select-check svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+body.queue-selecting .seller-select-check {
+  display: inline-flex;
+}
+
+body.queue-selecting .seller-card .perfume-fav-button {
+  visibility: hidden;
+}
+
+body.queue-selecting .seller-card {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.seller-app .seller-card.is-queue-selected {
+  transform: scale(0.94);
+  outline: 3px solid var(--sf-accent);
+  outline-offset: 2px;
+}
+
+.seller-card.is-queue-selected .seller-select-check {
+  border-color: transparent;
+  color: #ffffff;
+  background: var(--sf-accent);
+  transform: scale(1.1);
+}
+
+.theme-male .seller-card.is-queue-selected .seller-select-check {
+  color: #0a0b10;
+}
+
+.seller-queue-mark {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 2;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: rgba(10, 10, 14, 0.72);
+  pointer-events: none;
+}
+
+/* Bottom bar shown while selecting. */
+.seller-select-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 1045;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(36rem, calc(100vw - 2rem));
+  padding: 0.5rem 0.5rem 0.5rem 0.6rem;
+  border-radius: 999px;
+  color: #ffffff;
+  background: rgba(10, 10, 14, 0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  transform: translate(-50%, calc(100% + 2rem));
+  visibility: hidden;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s;
+}
+
+body.queue-selecting .seller-select-bar {
+  transform: translate(-50%, 0);
+  visibility: visible;
+}
+
+body.queue-selecting .gender-switch-float,
+body.queue-drawer-open .gender-switch-float {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seller-select-cancel {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.seller-select-cancel svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.seller-select-count {
+  flex-grow: 1;
+  font-weight: 800;
+}
+
+.seller-select-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(90deg, var(--sf-accent), var(--sf-accent-2));
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.theme-male .seller-select-add {
+  color: #0a0b10;
+}
+
+.seller-select-add svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.seller-select-add:active {
+  transform: scale(0.96);
+}
+
+.seller-select-add:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- Presentation queue: floating button and drawer ---------- */
+.seller-queue-fab {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1041;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background: linear-gradient(90deg, var(--sf-accent), var(--sf-accent-2));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s;
+}
+
+.theme-male .seller-queue-fab {
+  color: #0a0b10;
+}
+
+.seller-queue-fab svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.seller-queue-fab:active {
+  transform: scale(0.95);
+}
+
+body.queue-selecting .seller-queue-fab,
+body.perfume-modal-open .seller-queue-fab {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(1.5rem);
+}
+
+.seller-queue-fab-count {
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  line-height: 1.6rem;
+  text-align: center;
+  color: #ffffff;
+  background: rgba(10, 10, 14, 0.75);
+}
+
+.seller-queue-fab-count[hidden] {
+  display: none;
+}
+
+.seller-queue-fab-count.is-bumped {
+  animation: perfume-cart-pop 0.4s ease;
+}
+
+.seller-queue-drawer {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 5.5rem;
+  z-index: 1042;
+  display: flex;
+  flex-direction: column;
+  width: min(26rem, calc(100vw - 2.5rem));
+  max-height: min(70vh, 40rem);
+  color: var(--sf-text);
+  background: var(--sf-panel-bg);
+  border: 1px solid var(--sf-card-border);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(1rem) scale(0.97);
+  transform-origin: bottom right;
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s;
+}
+
+.seller-queue-drawer.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+body.perfume-modal-open .seller-queue-drawer {
+  visibility: hidden;
+}
+
+.seller-queue-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.1rem 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--sf-card-border);
+}
+
+.seller-queue-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.seller-queue-subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: var(--sf-muted);
+}
+
+.seller-queue-close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--sf-text);
+  background: var(--sf-chip-bg);
+}
+
+.seller-queue-close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.seller-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.seller-queue-list[hidden] {
+  display: none;
+}
+
+.seller-queue-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.6rem 3.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.4rem 0.55rem 0.6rem;
+  border: 1px solid var(--sf-card-border);
+  border-radius: 16px;
+  background: var(--sf-chip-bg);
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+.seller-queue-list.is-sorting .seller-queue-item {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.seller-queue-list.is-sorting .seller-queue-item.is-dragging {
+  z-index: 2;
+  background: var(--sf-panel-bg);
+  border-color: var(--sf-accent);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+  transition: none;
+  cursor: grabbing;
+}
+
+.seller-queue-item-pos {
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--sf-accent);
+}
+
+.seller-queue-item-img {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+.theme-male .seller-queue-item-img {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.seller-queue-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.seller-queue-item-brand,
+.seller-queue-item-gender {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+}
+
+.seller-queue-item-name {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seller-queue-item-remove,
+.seller-queue-item-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--sf-muted);
+  background: transparent;
+}
+
+.seller-queue-item-remove svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.seller-queue-item-handle {
+  touch-action: none;
+  cursor: grab;
+}
+
+.seller-queue-item-handle svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.seller-queue-empty {
+  margin: 0;
+  padding: 1.25rem;
+  color: var(--sf-muted);
+}
+
+.seller-queue-empty[hidden] {
+  display: none;
+}
+
+.seller-queue-foot {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem 1rem;
+  border-top: 1px solid var(--sf-card-border);
+}
+
+.seller-queue-clear,
+.seller-queue-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.seller-queue-clear {
+  border: 1px solid var(--sf-card-border);
+  color: var(--sf-text);
+  background: transparent;
+}
+
+.seller-queue-clear.is-confirming {
+  border-color: #dc3545;
+  color: #ffffff;
+  background: #dc3545;
+}
+
+.seller-queue-play {
+  flex-grow: 1;
+  border: 0;
+  color: #ffffff;
+  background: linear-gradient(90deg, var(--sf-accent), var(--sf-accent-2));
+}
+
+.theme-male .seller-queue-play {
+  color: #0a0b10;
+}
+
+.seller-queue-play svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.seller-queue-clear:disabled,
+.seller-queue-play:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- Presentation queue: viewer ---------- */
+body.queue-viewing .perfume-modal-panel {
+  touch-action: pan-y;
+}
+
+body.queue-viewing .perfume-modal-panel.is-swiping {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body.queue-viewing .perfume-modal-panel.is-swiping * {
+  pointer-events: none;
+}
+
+/* The navigator sits top-left, so the modal close button on the right stays reachable. */
+.seller-queue-nav {
+  position: fixed;
+  top: 0.9rem;
+  left: 0.9rem;
+  z-index: 1070;
+  display: flex;
+  flex-direction: column;
+  width: min(22rem, calc(100vw - 6rem));
+  color: #ffffff;
+  background: rgba(10, 10, 14, 0.95);
+  border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  animation: perfume-fade-in 0.3s ease both;
+}
+
+.seller-queue-nav[hidden] {
+  display: none;
+}
+
+.seller-queue-nav-bar {
+  display: flex;
+  align-items: center;
+  padding: 0.35rem;
+}
+
+.seller-queue-nav-toggle {
+  display: flex;
+  flex-grow: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.2rem 0.75rem 0.2rem 0.2rem;
+  border: 0;
+  border-radius: 16px;
+  text-align: left;
+  color: #ffffff;
+  background: transparent;
+}
+
+.seller-queue-nav-thumb {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.seller-queue-nav-text {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  line-height: 1.15;
+}
+
+.seller-queue-nav-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.seller-queue-nav-pos {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.seller-queue-nav-caret {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.seller-queue-nav.is-expanded .seller-queue-nav-caret {
+  transform: rotate(180deg);
+}
+
+.seller-queue-nav-progress {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.seller-queue-nav-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ff2e7e, #ffc93c);
+  transition: width 0.3s ease;
+}
+
+.seller-queue-nav-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: hidden;
+  transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.seller-queue-nav.is-expanded .seller-queue-nav-panel {
+  grid-template-rows: 1fr;
+}
+
+.seller-queue-nav-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.seller-queue-nav-list {
+  max-height: min(55vh, 28rem);
+  margin: 0;
+  padding: 0 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.seller-queue-nav.is-expanded .seller-queue-nav-list {
+  padding-top: 0.5rem;
+}
+
+.seller-queue-nav-item {
+  display: grid;
+  grid-template-columns: 1.4rem 2.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-bottom: 0.35rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  text-align: left;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.seller-queue-nav-item.is-current {
+  border-color: #ffc93c;
+  background: rgba(255, 201, 60, 0.14);
+}
+
+.seller-queue-nav-item-pos {
+  font-weight: 800;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.seller-queue-nav-item img {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.seller-queue-nav-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.seller-queue-nav-item-name {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seller-queue-nav-item-meta {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.seller-queue-nav-exit {
+  width: calc(100% - 1rem);
+  margin: 0.25rem 0.5rem 0.6rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  font-weight: 800;
+  color: #ffffff;
+  background: transparent;
+}
+
+.seller-queue-nav:not(.is-expanded) .seller-queue-nav-exit {
+  visibility: hidden;
+}
+
+/* The modal leaves room at the top for the navigator while presenting the queue. */
+body.queue-viewing .perfume-modal {
+  padding-top: 5rem;
+}
+
+body.queue-viewing .perfume-modal-panel {
+  max-height: calc(100vh - 6rem);
+}
+
+@media (orientation: portrait) and (min-width: 600px) and (max-width: 1439.98px) {
+  .seller-select-bar {
+	bottom: 1.5rem;
+	padding: 0.6rem 0.6rem 0.6rem 0.7rem;
+  }
+
+  .seller-select-count {
+	font-size: 1.1rem;
+  }
+
+  .seller-select-add {
+	padding: 0.9rem 1.5rem;
+	font-size: 1.05rem;
+  }
+
+  .seller-queue-fab {
+	right: 1.5rem;
+	bottom: 1.5rem;
+	padding: 1rem 1.4rem;
+	font-size: 1.05rem;
+  }
+
+  .seller-queue-drawer {
+	right: 1.5rem;
+	bottom: 6.25rem;
+	width: min(30rem, calc(100vw - 3rem));
+  }
+
+  .seller-select-check {
+	width: 2.4rem;
+	height: 2.4rem;
+  }
+
+  body.queue-viewing .perfume-modal {
+	padding-top: 5.75rem;
+  }
+
+  body.queue-viewing .perfume-modal-panel {
+	max-height: calc(100vh - 7rem);
+  }
+
+  .seller-queue-nav {
+	top: 1.1rem;
+	left: 1.25rem;
+	width: min(26rem, calc(100vw - 8rem));
+  }
+
+  .seller-queue-nav-thumb {
+	width: 2.9rem;
+	height: 2.9rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .seller-select-add {
+	padding: 0.7rem 1rem;
+	font-size: 0.85rem;
+  }
+
+  .seller-queue-fab-label {
+	display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seller-app .seller-card.is-pressing,
+  .seller-app .seller-card.is-queue-selected {
+	transform: none;
+  }
+
+  .seller-select-bar,
+  .seller-queue-fab,
+  .seller-queue-drawer,
+  .seller-queue-nav-panel,
+  .seller-queue-list.is-sorting .seller-queue-item {
+	transition: none;
+  }
+}
+
+/* Queue viewer: snapshot of the previous item sliding out beside the next one. */
+body.queue-viewing .perfume-modal {
+  overflow: hidden;
+}
+
+.perfume-modal-panel.is-queue-ghost {
+  position: absolute;
+  z-index: 1;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: none;
+}
+
+.perfume-modal-panel.is-queue-ghost * {
+  animation: none !important;
+  transition: none !important;
+}

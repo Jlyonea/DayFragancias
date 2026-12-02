@@ -1,0 +1,82 @@
+@model CatalogViewModel
+@*
+	Shared catalog toolbar (store and seller hub): search, multi-select filters, composite mode, sorting and favorites.
+	Wired by wwwroot/js/catalog.js through the data-filter-* attributes.
+*@
+@{
+	const string heartPath = "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z";
+
+	void RenderMultiSelect(string group, string title, string emptyLabel, string pluralLabel, IReadOnlyList<string> options)
+	{
+		<details class="catalog-multiselect" data-filter-group="@group">
+			<summary class="catalog-multiselect-summary">
+				<span class="visually-hidden">@title: </span>
+				<span class="catalog-multiselect-label" data-multiselect-label data-empty-label="@emptyLabel" data-plural-label="@pluralLabel">@emptyLabel</span>
+			</summary>
+			<div class="catalog-multiselect-panel" role="group" aria-label="@title">
+				@if (options.Count == 0)
+				{
+					<p class="catalog-multiselect-empty">Nenhuma opção disponível.</p>
+				}
+				@foreach (var option in options)
+				{
+					<label class="catalog-multiselect-option">
+						<input type="checkbox" value="@option" data-filter-option />
+						<span>@option</span>
+					</label>
+				}
+			</div>
+		</details>
+	}
+}
+
+<section class="catalog-toolbar" aria-label="Busca e filtros" data-catalog-toolbar>
+	<label class="catalog-search">
+		<span class="visually-hidden">Buscar perfume</span>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+			<circle cx="11" cy="11" r="7"></circle>
+			<path d="M20 20l-4-4"></path>
+		</svg>
+		<input type="search" placeholder="Buscar por nome, marca, nota ou ocasião..." autocomplete="off" data-filter-search />
+	</label>
+	<button type="button" class="catalog-filters-toggle" aria-expanded="false" aria-controls="catalog-filters" data-filters-toggle>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+			<path d="M4 6h16M7 12h10M10 18h4"></path>
+		</svg>
+		<span>Filtros</span>
+		<span class="catalog-filters-count" data-filters-count hidden>0</span>
+		<svg class="catalog-filters-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M4 6l4 4 4-4"></path>
+		</svg>
+	</button>
+	<div class="catalog-filters" id="catalog-filters">
+		@{ RenderMultiSelect("brand", "Marca", "Todas as marcas", "marcas", Model.Brands); }
+		@{ RenderMultiSelect("family", "Família olfativa", "Todas as famílias", "famílias", Model.Families); }
+		@{ RenderMultiSelect("occasion", "Ocasião", "Todas as ocasiões", "ocasiões", Model.Occasions); }
+		<label class="catalog-select catalog-sort">
+			<span class="visually-hidden">Ordenar por</span>
+			<select data-filter-sort>
+				<option value="relevance">Relevância</option>
+				<option value="price-asc">Menor preço</option>
+				<option value="price-desc">Maior preço</option>
+				<option value="name-asc">Nome (A-Z)</option>
+				<option value="name-desc">Nome (Z-A)</option>
+			</select>
+		</label>
+		<button type="button" class="catalog-favorites-toggle" aria-pressed="false" data-filter-favorites>
+			<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+				<path d="@heartPath"></path>
+			</svg>
+			<span>Favoritos</span>
+			<span class="catalog-favorites-count" data-favorites-count hidden>0</span>
+		</button>
+		<label class="catalog-check" title="Ligado: traz perfumes com pelo menos uma das características escolhidas. Desligado: só perfumes com todas elas.">
+			<input type="checkbox" data-filter-composite />
+			<span>Filtro composto</span>
+		</label>
+		<label class="catalog-check">
+			<input type="checkbox" data-filter-available />
+			<span>Só disponíveis</span>
+		</label>
+	</div>
+</section>

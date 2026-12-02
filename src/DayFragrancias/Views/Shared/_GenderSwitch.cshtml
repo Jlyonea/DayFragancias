@@ -1,0 +1,25 @@
+@model string
+@using DayFragrancias.Services
+@{
+	// Model: controller that serves the Male/Female catalog actions ("Seller" or "Catalog").
+	var sprite = Url.Content(NoteIllustrationProvider.SpritePath);
+	var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+	var options = new[]
+	{
+		(Action: "Male", Label: "Masculino", Css: "is-male", Icon: "ui-gender-male"),
+		(Action: "Female", Label: "Feminino", Css: "is-female", Icon: "ui-gender-female")
+	};
+}
+
+<nav class="gender-switch-float" aria-label="Trocar catálogo" data-gender-switch>
+	@foreach (var option in options)
+	{
+		var isActive = string.Equals(currentAction, option.Action, StringComparison.OrdinalIgnoreCase);
+		<a class="gender-switch-option @option.Css @(isActive ? "is-active" : null)"
+		   asp-area="" asp-controller="@Model" asp-action="@option.Action"
+		   aria-current="@(isActive ? "page" : null)">
+			<svg aria-hidden="true"><use href="@sprite#@option.Icon"></use></svg>
+			@option.Label
+		</a>
+	}
+</nav>

@@ -1,0 +1,120 @@
+@model SellerPerfumeDetailViewModel
+@using System.Globalization
+@{
+	var perfume = Model.Perfume;
+	var priceCulture = CultureInfo.GetCultureInfo("pt-BR");
+	var bottleImageUrl = Url.Content(perfume.BottleImagePath);
+	var boxImageUrl = perfume.BoxImagePath is not null ? Url.Content(perfume.BoxImagePath) : null;
+	const string heartPath = "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z";
+	string FormatPrice(decimal value) => value.ToString("C", priceCulture);
+	string FormatUnits(int units) => units == 1 ? "1 un." : $"{units} un.";
+}
+<div class="perfume-detail seller-detail">
+	<div class="perfume-detail-image">
+		<div class="perfume-gallery">
+			<div class="perfume-gallery-main">
+				<img class="perfume-gallery-img is-active" data-gallery-image="bottle" src="@bottleImageUrl" alt="Frasco de @perfume.Name" />
+				@if (boxImageUrl is not null)
+				{
+					<img class="perfume-gallery-img" data-gallery-image="box" src="@boxImageUrl" alt="Caixa de @perfume.Name" />
+				}
+			</div>
+			@if (boxImageUrl is not null)
+			{
+				<div class="perfume-gallery-thumbs" role="group" aria-label="Fotos do produto">
+					<button type="button" class="perfume-gallery-thumb is-active" data-gallery-thumb="bottle" aria-pressed="true">
+						<img src="@bottleImageUrl" alt="" />
+						<span>Frasco</span>
+					</button>
+					<button type="button" class="perfume-gallery-thumb" data-gallery-thumb="box" aria-pressed="false">
+						<img src="@boxImageUrl" alt="" />
+						<span>Caixa</span>
+					</button>
+				</div>
+			}
+		</div>
+	</div>
+	<div class="perfume-detail-info">
+		<div class="perfume-detail-header">
+			@if (!string.IsNullOrEmpty(perfume.Brand))
+			{
+				<span class="perfume-detail-brand">@perfume.Brand</span>
+			}
+			<h2 class="perfume-detail-name" id="perfume-modal-title">@perfume.Name</h2>
+			<p class="perfume-detail-description">@perfume.Description</p>
+
+			<partial name="_PerfumeFacts" model="perfume" />
+		</div>
+		<div class="perfume-detail-body">
+			<partial name="_PerfumeOccasions" model="perfume" />
+
+			<h3 class="perfume-detail-section-title">Notas olfativas</h3>
+			<partial name="_PerfumeNotes" model="perfume" />
+
+			<h3 class="perfume-detail-section-title" id="seller-stock-title-@perfume.Id">Preço e estoque</h3>
+			<table class="seller-stock-table" aria-labelledby="seller-stock-title-@perfume.Id">
+				<thead>
+					<tr>
+						<th scope="col">Tamanho</th>
+						<th scope="col">Preço</th>
+						<th scope="col">Estoque</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (var size in perfume.Sizes)
+					{
+						<tr class="is-@size.StockState">
+							<th scope="row">@size.Label</th>
+							<td>@FormatPrice(size.Price)</td>
+							<td><span class="seller-stock-units">@(size.IsAvailable ? FormatUnits(size.Stock) : "Esgotado")</span></td>
+						</tr>
+					}
+				</tbody>
+			</table>
+
+			<div class="perfume-detail-actions seller-detail-actions">
+				<button type="button" class="perfume-fav-button perfume-fav-button-lg" aria-pressed="false" aria-label="Favoritar @perfume.Name" title="Favoritar" data-favorite-toggle data-favorite-id="@perfume.Id">
+					<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+						<path d="@heartPath"></path>
+					</svg>
+				</button>
+				<span class="seller-detail-actions-text">Marcar como favorito para oferecer depois</span>
+			</div>
+		</div>
+	</div>
+
+	@if (Model.SimilarPerfumes.Count > 0)
+	{
+		<section class="perfume-similar" aria-labelledby="perfume-similar-title-@perfume.Id">
+			<h3 class="perfume-detail-section-title" id="perfume-similar-title-@perfume.Id">Alternativas parecidas para oferecer</h3>
+			<div class="perfume-similar-list">
+				@foreach (var similar in Model.SimilarPerfumes)
+				{
+					var similarStock = similar.Sizes.Where(size => size.IsAvailable).Sum(size => size.Stock);
+					<button type="button" class="perfume-similar-card @(similar.IsAvailable ? null : "is-sold-out")" data-perfume-switch="@similar.Id">
+						<span class="perfume-similar-image">
+							<img src="@Url.Content(similar.BottleImagePath)" alt="" loading="lazy" />
+						</span>
+						<span class="perfume-similar-body">
+							@if (!string.IsNullOrEmpty(similar.Brand))
+							{
+								<span class="perfume-similar-brand">@similar.Brand</span>
+							}
+							<span class="perfume-similar-name">@similar.Name</span>
+							<span class="perfume-similar-price">
+								@if (!similar.IsAvailable)
+								{
+									@:Esgotado
+								}
+								else
+								{
+									<text>@(similar.HasMultiplePrices ? "A partir de " : null)@FormatPrice(similar.Price) · @FormatUnits(similarStock)</text>
+								}
+							</span>
+						</span>
+					</button>
+				}
+			</div>
+		</section>
+	}
+</div>

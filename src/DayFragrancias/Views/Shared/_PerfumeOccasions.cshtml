@@ -1,0 +1,26 @@
+@model PerfumeViewModel
+@using DayFragrancias.Services
+@{
+	var sprite = Url.Content(NoteIllustrationProvider.SpritePath);
+}
+
+@if (Model.Occasions.Count > 0)
+{
+	<section class="perfume-occasions" aria-labelledby="perfume-occasions-title-@Model.Id">
+		<h3 class="perfume-occasions-title" id="perfume-occasions-title-@Model.Id">
+			<svg class="perfume-occasions-title-icon" aria-hidden="true"><use href="@sprite#ui-occ-default"></use></svg>
+			Ocasiões recomendadas
+		</h3>
+		<ul class="perfume-occasion-list">
+			@foreach (var occasion in Model.Occasions)
+			{
+				<li class="perfume-occasion">
+					<span class="perfume-occasion-icon" aria-hidden="true">
+						<svg><use href="@sprite#@PerfumeProfile.GetOccasionIcon(occasion)"></use></svg>
+					</span>
+					<span class="perfume-occasion-name">@occasion</span>
+				</li>
+			}
+		</ul>
+	</section>
+}

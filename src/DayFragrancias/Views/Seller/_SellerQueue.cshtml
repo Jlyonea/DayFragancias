@@ -1,0 +1,89 @@
+@model CatalogViewModel
+@using System.Globalization
+@using DayFragrancias.Domain.Entities
+@{
+	var queueItems = Model.QueuePerfumes.Select(perfume => new
+	{
+		id = perfume.Id.ToString(CultureInfo.InvariantCulture),
+		name = perfume.Name,
+		brand = perfume.Brand,
+		image = Url.Content(perfume.BottleImagePath),
+		theme = perfume.Gender == PerfumeGender.Female ? "theme-female" : "theme-male"
+	});
+}
+<script type="application/json" id="seller-queue-data">@Json.Serialize(queueItems)</script>
+
+<div class="seller-select-bar" data-select-bar role="toolbar" aria-label="Seleção de produtos">
+	<button type="button" class="seller-select-cancel" data-select-cancel aria-label="Cancelar seleção">
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+			<path d="M6 6l12 12M18 6L6 18"></path>
+		</svg>
+	</button>
+	<span class="seller-select-count" data-select-count aria-live="polite">0 selecionados</span>
+	<button type="button" class="seller-select-add" data-select-add>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+			<path d="M4 6h11M4 12h11M4 18h7M18 14v6M15 17h6"></path>
+		</svg>
+		Adicionar à fila
+	</button>
+</div>
+
+<button type="button" class="seller-queue-fab" data-queue-toggle aria-expanded="false" aria-controls="seller-queue-drawer">
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M8 6h12M8 12h12M8 18h12"></path>
+		<circle cx="4" cy="6" r="1.2"></circle>
+		<circle cx="4" cy="12" r="1.2"></circle>
+		<circle cx="4" cy="18" r="1.2"></circle>
+	</svg>
+	<span class="seller-queue-fab-label">Fila</span>
+	<span class="seller-queue-fab-count" data-queue-count hidden>0</span>
+</button>
+
+<section class="seller-queue-drawer" id="seller-queue-drawer" data-queue-drawer aria-labelledby="seller-queue-title">
+	<header class="seller-queue-head">
+		<div>
+			<h2 class="seller-queue-title" id="seller-queue-title">Fila de apresentação</h2>
+			<p class="seller-queue-subtitle" data-queue-subtitle>Segure e arraste para mudar a ordem</p>
+		</div>
+		<button type="button" class="seller-queue-close" data-queue-close aria-label="Fechar fila">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+				<path d="M6 6l12 12M18 6L6 18"></path>
+			</svg>
+		</button>
+	</header>
+	<ol class="seller-queue-list" data-queue-list></ol>
+	<p class="seller-queue-empty" data-queue-empty>
+		Segure um produto por 1 segundo para entrar no modo seleção, toque nos outros que quiser e depois em <strong>Adicionar à fila</strong>.
+	</p>
+	<footer class="seller-queue-foot">
+		<button type="button" class="seller-queue-clear" data-queue-clear>Limpar</button>
+		<button type="button" class="seller-queue-play" data-queue-play>
+			<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+				<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"></path>
+			</svg>
+			Ver fila
+		</button>
+	</footer>
+</section>
+
+<div class="seller-queue-nav" data-queue-nav hidden>
+	<div class="seller-queue-nav-bar">
+		<button type="button" class="seller-queue-nav-toggle" data-queue-nav-toggle aria-expanded="false" aria-controls="seller-queue-nav-panel" aria-label="Mostrar itens da fila">
+			<img class="seller-queue-nav-thumb" data-queue-nav-thumb alt="" />
+			<span class="seller-queue-nav-text">
+				<span class="seller-queue-nav-label">Fila</span>
+				<span class="seller-queue-nav-pos" data-queue-nav-pos aria-live="polite">1 / 1</span>
+			</span>
+			<svg class="seller-queue-nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M6 9l6 6 6-6"></path>
+			</svg>
+		</button>
+	</div>
+	<div class="seller-queue-nav-progress" aria-hidden="true"><span data-queue-nav-progress></span></div>
+	<div class="seller-queue-nav-panel" id="seller-queue-nav-panel" data-queue-nav-panel>
+		<div class="seller-queue-nav-panel-inner">
+			<ol class="seller-queue-nav-list" data-queue-nav-list></ol>
+			<button type="button" class="seller-queue-nav-exit" data-queue-exit>Sair da fila</button>
+		</div>
+	</div>
+</div>

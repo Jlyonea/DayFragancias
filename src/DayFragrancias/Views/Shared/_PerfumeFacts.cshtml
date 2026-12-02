@@ -1,0 +1,78 @@
+@model PerfumeViewModel
+@using DayFragrancias.Domain.Entities
+@using DayFragrancias.Services
+@{
+	var sprite = Url.Content(NoteIllustrationProvider.SpritePath);
+	var projectionLevel = PerfumeProfile.GetProjectionLevel(Model.Projection);
+	var longevityLevel = PerfumeProfile.GetLongevityLevel(Model.Longevity);
+	var genderIcon = Model.Gender == PerfumeGender.Female ? "ui-gender-female" : "ui-gender-male";
+}
+
+<section class="perfume-facts" aria-label="Ficha do perfume">
+	<div class="perfume-fact">
+		<span class="perfume-fact-label"><svg class="perfume-fact-icon" aria-hidden="true"><use href="@sprite#@genderIcon"></use></svg>Gênero</span>
+		<span class="perfume-fact-value">@Model.GenderLabel</span>
+	</div>
+	<div class="perfume-fact">
+		<span class="perfume-fact-label"><svg class="perfume-fact-icon" aria-hidden="true"><use href="@sprite#ui-family"></use></svg>Categoria olfativa</span>
+		<span class="perfume-fact-value">@Model.OlfactoryFamily</span>
+	</div>
+	<div class="perfume-fact">
+		<span class="perfume-fact-label"><svg class="perfume-fact-icon" aria-hidden="true"><use href="@sprite#ui-drop"></use></svg>Concentração</span>
+		<span class="perfume-fact-value">@Model.Concentration</span>
+	</div>
+	<div class="perfume-fact">
+		<span class="perfume-fact-label"><svg class="perfume-fact-icon" aria-hidden="true"><use href="@sprite#ui-projection"></use></svg>Projeção</span>
+		<span class="perfume-fact-value">@(string.IsNullOrEmpty(Model.Projection) ? "Não informada" : Model.Projection)</span>
+		@if (projectionLevel > 0)
+		{
+			<span class="perfume-meter" aria-hidden="true">
+				@for (var level = 1; level <= PerfumeProfile.MeterLevels; level++)
+				{
+					<span class="perfume-meter-bar @(level <= projectionLevel ? "is-on" : null)"></span>
+				}
+			</span>
+		}
+	</div>
+	<div class="perfume-fact">
+		<span class="perfume-fact-label"><svg class="perfume-fact-icon" aria-hidden="true"><use href="@sprite#ui-clock"></use></svg>Fixação</span>
+		<span class="perfume-fact-value">@(string.IsNullOrEmpty(Model.Longevity) ? "Não informada" : Model.Longevity)</span>
+		@if (longevityLevel > 0)
+		{
+			<span class="perfume-meter" aria-hidden="true">
+				@for (var level = 1; level <= PerfumeProfile.MeterLevels; level++)
+				{
+					<span class="perfume-meter-bar @(level <= longevityLevel ? "is-on" : null)"></span>
+				}
+			</span>
+		}
+	</div>
+	<div class="perfume-fact">
+		<span class="perfume-fact-label">Melhor momento</span>
+		<span class="perfume-fact-options">
+			@foreach (var time in PerfumeProfile.TimesOfDay)
+			{
+				var isOn = PerfumeProfile.Contains(Model.TimesOfDay, time.Label);
+				<span class="perfume-fact-option @(isOn ? "is-on" : null)">
+					<svg aria-hidden="true"><use href="@sprite#@time.Icon"></use></svg>
+					@time.Label
+					<span class="visually-hidden">@(isOn ? "(indicado)" : "(não indicado)")</span>
+				</span>
+			}
+		</span>
+	</div>
+	<div class="perfume-fact perfume-fact-wide">
+		<span class="perfume-fact-label">Melhor época</span>
+		<span class="perfume-fact-options">
+			@foreach (var season in PerfumeProfile.Seasons)
+			{
+				var isOn = PerfumeProfile.Contains(Model.Seasons, season.Label);
+				<span class="perfume-fact-option @(isOn ? "is-on" : null)">
+					<svg aria-hidden="true"><use href="@sprite#@season.Icon"></use></svg>
+					@season.Label
+					<span class="visually-hidden">@(isOn ? "(indicado)" : "(não indicado)")</span>
+				</span>
+			}
+		</span>
+	</div>
+</section>

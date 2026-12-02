@@ -1,4 +1,5 @@
 @model PerfumeFormViewModel
+@using DayFragrancias.Models
 @using DayFragrancias.Services
 @{
 	var isEdit = Model.Id.HasValue;
@@ -42,6 +43,40 @@
 		<input asp-for="Price" class="form-control" inputmode="decimal" placeholder="289,90" />
 		<span asp-validation-for="Price" class="text-danger small"></span>
 	</div>
+
+	<div class="col-md-4">
+		<label asp-for="Projection" class="form-label"></label>
+		<select asp-for="Projection" class="form-select">
+			<option value="">Selecione...</option>
+			@foreach (var option in PerfumeFormViewModel.ProjectionOptions)
+			{
+				<option value="@option">@option</option>
+			}
+		</select>
+		<span asp-validation-for="Projection" class="text-danger small"></span>
+	</div>
+	<fieldset class="col-md-5">
+		<legend class="form-label fs-6">@Html.DisplayNameFor(model => model.Seasons)</legend>
+		@foreach (var season in PerfumeProfile.Seasons)
+		{
+			var seasonId = $"season-{PerfumeProfile.Normalize(season.Label)}";
+			<div class="form-check form-check-inline">
+				<input class="form-check-input" type="checkbox" id="@seasonId" name="@nameof(PerfumeFormViewModel.Seasons)" value="@season.Label" checked="@PerfumeProfile.Contains(Model.Seasons, season.Label)" />
+				<label class="form-check-label" for="@seasonId">@season.Label</label>
+			</div>
+		}
+	</fieldset>
+	<fieldset class="col-md-3">
+		<legend class="form-label fs-6">@Html.DisplayNameFor(model => model.TimesOfDay)</legend>
+		@foreach (var time in PerfumeProfile.TimesOfDay)
+		{
+			var timeId = $"time-{PerfumeProfile.Normalize(time.Label)}";
+			<div class="form-check form-check-inline">
+				<input class="form-check-input" type="checkbox" id="@timeId" name="@nameof(PerfumeFormViewModel.TimesOfDay)" value="@time.Label" checked="@PerfumeProfile.Contains(Model.TimesOfDay, time.Label)" />
+				<label class="form-check-label" for="@timeId">@time.Label</label>
+			</div>
+		}
+	</fieldset>
 
 	<div class="col-12">
 		<label asp-for="Description" class="form-label"></label>

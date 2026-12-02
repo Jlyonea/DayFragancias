@@ -1,0 +1,25 @@
+@model SellerLoginViewModel
+@{
+	Layout = "_SellerLayout";
+	ViewData["Title"] = "Entrar";
+	ViewData["Theme"] = "theme-home theme-landing";
+}
+
+<section class="seller-login">
+	<form method="post" asp-controller="Seller" asp-action="Login" class="seller-login-card">
+		<h1 class="seller-login-title">Área do vendedor</h1>
+		<p class="seller-login-text">Digite o PIN para acessar o catálogo de consulta.</p>
+
+		<input type="hidden" asp-for="ReturnUrl" />
+
+		<label class="seller-login-label" for="seller-pin">PIN</label>
+		<input id="seller-pin" class="seller-login-input" type="password" name="Pin" inputmode="numeric" autocomplete="current-password" autofocus required />
+
+		@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+		{
+			<p class="seller-login-error" role="alert">@Model.ErrorMessage</p>
+		}
+
+		<button type="submit" class="seller-login-button">Entrar</button>
+	</form>
+</section>

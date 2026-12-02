@@ -14,8 +14,7 @@
 	let restoreFocus = true;
 
 	// ---------- Modal ----------
-	function openModal(trigger) {
-		const perfumeId = trigger.dataset.perfumeId;
+	function openModal(trigger, perfumeId = trigger.dataset.perfumeId) {
 		const template = document.getElementById(`perfume-detail-${perfumeId}`);
 		if (!template) {
 			return;
@@ -48,18 +47,20 @@
 		}
 	}
 
-	function switchDetail(perfumeId) {
+	function switchDetail(perfumeId, scrollBehavior = 'smooth') {
 		const template = document.getElementById(`perfume-detail-${perfumeId}`);
 		if (!template) {
-			return;
+			return false;
 		}
 
 		renderDetail(template);
-		panel.scrollTo({ top: 0, behavior: 'smooth' });
+		panel.scrollTo({ top: 0, behavior: scrollBehavior });
 		const cardTrigger = document.querySelector(`.perfume-card-open[data-perfume-id="${perfumeId}"]`);
 		if (cardTrigger) {
 			lastTrigger = cardTrigger;
 		}
+
+		return true;
 	}
 
 	function finishClose() {
@@ -212,8 +213,8 @@
 		}
 
 		const searchInput = toolbar.querySelector('[data-filter-search]');
-		const brandSelect = toolbar.querySelector('[data-filter-brand]');
-		const familySelect = toolbar.querySelector('[data-filter-family]');
+		const groups = Array.from(toolbar.querySelectorAll('[data-filter-group]'));
+		const compositeCheck = toolbar.querySelector('[data-filter-composite]');
 		const sortSelect = toolbar.querySelector('[data-filter-sort]');
 		const availableCheck = toolbar.querySelector('[data-filter-available]');
 		const favoritesToggle = toolbar.querySelector('[data-filter-favorites]');
@@ -225,6 +226,7 @@
 		const resetButtons = document.querySelectorAll('[data-filter-reset]');
 		const items = Array.from(grid.querySelectorAll('[data-catalog-item]'));
 		const searchDebounceMs = 150;
+		const filtersOpenStorageKey = 'dayfragrancias-filters-open';
 		let onlyFavorites = false;
 		let searchTimer = 0;
 
@@ -236,17 +238,50 @@
 				.trim();
 		}
 
+		function tokens(value, separator) {
+			return new Set((value || '').split(separator).map(normalize).filter(Boolean));
+		}
+
 		items.forEach(function (item) {
 			item.searchIndex = normalize(item.dataset.search);
-			item.familyIndex = normalize(item.dataset.family);
+			item.filterTokens = {
+				brand: tokens(item.dataset.brand, '|'),
+				family: tokens(item.dataset.family, '/'),
+				occasion: tokens(item.dataset.occasions, '|')
+			};
 		});
 
-		function matches(item, terms, brand, family) {
-			if (brand && item.dataset.brand !== brand) {
-				return false;
+		function checkedOptions(group) {
+			return Array.from(group.querySelectorAll('[data-filter-option]:checked'));
+		}
+
+		function selectedValues() {
+			const selected = {};
+			groups.forEach(function (group) {
+				selected[group.dataset.filterGroup] = checkedOptions(group).map((option) => normalize(option.value));
+			});
+			return selected;
+		}
+
+		// Composite: at least one of the chosen characteristics, across every group.
+		// Simple: every chosen characteristic; brands are always OR because a perfume has a single brand.
+		function matchesCharacteristics(item, selected) {
+			const entries = Object.entries(selected).filter(([, values]) => values.length > 0);
+			if (entries.length === 0) {
+				return true;
 			}
 
-			if (family && !item.familyIndex.includes(family)) {
+			if (compositeCheck.checked) {
+				return entries.some(([key, values]) => values.some((value) => item.filterTokens[key].has(value)));
+			}
+
+			return entries.every(([key, values]) => key === 'brand'
+				? values.some((value) => item.filterTokens[key].has(value))
+				: values.every((value) => item.filterTokens[key].has(value)));
+		}
+
+		function matches(item, terms, selected) {
+			if (!matchesCharacteristics(item, selected)) {
 				return false;
 			}
 
@@ -281,29 +316,88 @@
 			}
 		}
 
+		function selectedOptionCount() {
+			return groups.reduce((total, group) => total + checkedOptions(group).length, 0);
+		}
+
 		function isFiltered() {
-			return Boolean(searchInput.value.trim() || brandSelect.value || familySelect.value
+			return Boolean(searchInput.value.trim() || selectedOptionCount() > 0 || compositeCheck.checked
 				|| availableCheck.checked || onlyFavorites || sortSelect.value !== 'relevance');
 		}
 
 		function activeFilterCount() {
-			return [brandSelect.value, familySelect.value, availableCheck.checked, onlyFavorites, sortSelect.value !== 'relevance']
-				.filter(Boolean).length;
+			return selectedOptionCount()
+				+ [availableCheck.checked, onlyFavorites, sortSelect.value !== 'relevance'].filter(Boolean).length;
+		}
+
+		function updateGroupLabel(group) {
+			const label = group.querySelector('[data-multiselect-label]');
+			const checked = checkedOptions(group);
+			group.classList.toggle('has-selection', checked.length > 0);
+			if (checked.length === 0) {
+				label.textContent = label.dataset.emptyLabel;
+			} else if (checked.length === 1) {
+				label.textContent = checked[0].value;
+			} else {
+				label.textContent = `${checked.length} ${label.dataset.pluralLabel}`;
+			}
+		}
+
+		function closeGroups(except) {
+			groups.forEach(function (group) {
+				if (group !== except) {
+					group.open = false;
+				}
+			});
+		}
+
+		// Opens the panel toward the left when it would go past the right edge of the screen.
+		function alignPanel(group) {
+			const panel = group.querySelector('.catalog-multiselect-panel');
+			group.classList.remove('is-align-end');
+			if (panel && panel.getBoundingClientRect().right > document.documentElement.clientWidth) {
+				group.classList.add('is-align-end');
+			}
 		}
 
 		function setFiltersOpen(open) {
 			toolbar.classList.toggle('is-filters-open', open);
 			filtersToggle.setAttribute('aria-expanded', String(open));
+			if (!open) {
+				closeGroups(null);
+			}
+		}
+
+		// Last choice wins; without one, filters start open except on phones.
+		function initialFiltersOpen() {
+			try {
+				const stored = localStorage.getItem(filtersOpenStorageKey);
+				if (stored !== null) {
+					return stored === 'true';
+				}
+			} catch {
+				// Storage unavailable; fall back to the default.
+			}
+
+			return !window.matchMedia('(max-width: 767.98px)').matches;
+		}
+
+		function saveFiltersOpen(open) {
+			try {
+				localStorage.setItem(filtersOpenStorageKey, String(open));
+			} catch {
+				// Storage unavailable; the choice lasts for this page only.
+			}
 		}
 
 		function apply() {
 			const terms = normalize(searchInput.value).split(/\s+/).filter(Boolean);
-			const brand = brandSelect.value;
-			const family = normalize(familySelect.value);
+			const selected = selectedValues();
 			let visible = 0;
 
+			groups.forEach(updateGroupLabel);
 			items.forEach(function (item) {
-				const show = matches(item, terms, brand, family);
+				const show = matches(item, terms, selected);
 				item.hidden = !show;
 				if (show) {
 					visible += 1;
@@ -328,8 +422,11 @@
 
 		function reset() {
 			searchInput.value = '';
-			brandSelect.value = '';
-			familySelect.value = '';
+			groups.forEach(function (group) {
+				group.querySelectorAll('[data-filter-option]').forEach((option) => { option.checked = false; });
+				group.open = false;
+			});
+			compositeCheck.checked = false;
 			sortSelect.value = 'relevance';
 			availableCheck.checked = false;
 			setOnlyFavorites(false);
@@ -346,17 +443,41 @@
 			window.clearTimeout(searchTimer);
 			searchTimer = window.setTimeout(apply, searchDebounceMs);
 		});
-		[brandSelect, familySelect, sortSelect, availableCheck].forEach((control) => control.addEventListener('change', apply));
+		[compositeCheck, sortSelect, availableCheck].forEach((control) => control.addEventListener('change', apply));
+		groups.forEach(function (group) {
+			group.addEventListener('change', apply);
+			group.addEventListener('toggle', function () {
+				if (group.open) {
+					closeGroups(group);
+					alignPanel(group);
+				}
+			});
+		});
+		document.addEventListener('click', function (event) {
+			if (!event.target.closest('[data-filter-group]')) {
+				closeGroups(null);
+			}
+		});
+		document.addEventListener('keydown', function (event) {
+			const openGroup = groups.find((group) => group.open);
+			if (event.key === 'Escape' && openGroup) {
+				openGroup.open = false;
+				openGroup.querySelector('summary').focus();
+			}
+		});
 		favoritesToggle.addEventListener('click', function () {
 			setOnlyFavorites(!onlyFavorites);
 			apply();
 		});
 		resetButtons.forEach((button) => button.addEventListener('click', reset));
 		filtersToggle.addEventListener('click', function () {
-			setFiltersOpen(!toolbar.classList.contains('is-filters-open'));
+			const open = !toolbar.classList.contains('is-filters-open');
+			setFiltersOpen(open);
+			saveFiltersOpen(open);
 		});
 		document.addEventListener('favorites:changed', apply);
 
+		setFiltersOpen(initialFiltersOpen());
 		apply();
 		return { apply };
 	})();
@@ -444,4 +565,32 @@
 
 	favorites.syncButtons(document);
 	openFromHash();
+
+	// Small API used by page add-ons such as the seller presentation queue.
+	window.DayCatalog = {
+		panel,
+		content,
+		open: (perfumeId, origin) => openModal(origin || document.body, String(perfumeId)),
+		show: (perfumeId) => switchDetail(String(perfumeId), 'instant'),
+		close: closeModal,
+		isOpen: () => !modal.hidden && !isClosing
+	};
+})();
+
+// Floating Masculino/Feminino switch: shown once the page title has scrolled out of view.
+(function () {
+	const genderSwitch = document.querySelector('[data-gender-switch]');
+	const hero = document.querySelector('[data-gender-switch-anchor], .catalog-hero');
+	if (!genderSwitch || !hero) {
+		return;
+	}
+
+	if (!('IntersectionObserver' in window)) {
+		genderSwitch.classList.add('is-visible');
+		return;
+	}
+
+	new IntersectionObserver(function (entries) {
+		genderSwitch.classList.toggle('is-visible', !entries[0].isIntersecting);
+	}).observe(hero);
 })();

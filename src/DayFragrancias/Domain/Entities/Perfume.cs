@@ -18,6 +18,14 @@ public class Perfume
 
     public string Longevity { get; set; } = string.Empty;
 
+    public string Projection { get; set; } = string.Empty;
+
+    /// <summary>Comma-separated seasons (e.g. "Outono, Inverno").</summary>
+    public string Seasons { get; set; } = string.Empty;
+
+    /// <summary>Comma-separated times of day (e.g. "Dia, Noite").</summary>
+    public string TimesOfDay { get; set; } = string.Empty;
+
     public string BottleImagePath { get; set; } = string.Empty;
 
     public string? BoxImagePath { get; set; }

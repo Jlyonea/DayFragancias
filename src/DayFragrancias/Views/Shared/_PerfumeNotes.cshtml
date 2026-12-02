@@ -1,0 +1,58 @@
+@model PerfumeViewModel
+@using DayFragrancias.Services
+@inject NoteIllustrationProvider NoteIllustrations
+@{
+	var sprite = Url.Content(NoteIllustrationProvider.SpritePath);
+	var layers = new[]
+	{
+		(Key: "top", Step: 1, Title: "Saída", Alias: "Notas de topo ou cabeça", Hint: "Primeiros 15 min", Notes: Model.TopNotes),
+		(Key: "heart", Step: 2, Title: "Coração", Alias: "Notas de corpo", Hint: "De 30 min a 3 h", Notes: Model.HeartNotes),
+		(Key: "base", Step: 3, Title: "Fundo", Alias: "Notas de base", Hint: "O que fica na pele", Notes: Model.BaseNotes)
+	};
+}
+
+<section class="perfume-pyramid" aria-label="Notas olfativas">
+	@foreach (var layer in layers.Where(layer => layer.Notes.Count > 0))
+	{
+		<div class="perfume-pyramid-layer is-@layer.Key">
+			<div class="perfume-pyramid-heading">
+				<span class="perfume-pyramid-step" aria-hidden="true">
+					@for (var bar = 1; bar <= 3; bar++)
+					{
+						<span class="@(bar <= layer.Step ? "is-on" : null)"></span>
+					}
+				</span>
+				<span class="perfume-pyramid-text">
+					<span class="perfume-pyramid-title">@layer.Title</span>
+					<span class="perfume-pyramid-alias">@layer.Alias</span>
+					<span class="perfume-pyramid-hint">@layer.Hint</span>
+				</span>
+			</div>
+			<ul class="perfume-note-list">
+				@foreach (var note in layer.Notes)
+				{
+					var illustration = NoteIllustrations.Get(note);
+					<li class="perfume-note" style="--note-color: @illustration.Color">
+						<span class="perfume-note-art">
+							@if (illustration.PhotoPath is not null)
+							{
+								<img src="@Url.Content(illustration.PhotoPath)" alt="" loading="lazy" />
+							}
+							else
+							{
+								<svg aria-hidden="true"><use href="@sprite#@illustration.Icon"></use></svg>
+							}
+						</span>
+						<span class="perfume-note-text">
+							<span class="perfume-note-name">@note</span>
+							@if (!string.IsNullOrEmpty(illustration.Category))
+							{
+								<span class="perfume-note-category">@illustration.Category</span>
+							}
+						</span>
+					</li>
+				}
+			</ul>
+		</div>
+	}
+</section>

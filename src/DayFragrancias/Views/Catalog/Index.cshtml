@@ -15,69 +15,7 @@
 	<p class="catalog-subtitle">@Model.Subtitle</p>
 </section>
 
-<section class="catalog-toolbar" aria-label="Busca e filtros" data-catalog-toolbar>
-	<label class="catalog-search">
-		<span class="visually-hidden">Buscar perfume</span>
-		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-			<circle cx="11" cy="11" r="7"></circle>
-			<path d="M20 20l-4-4"></path>
-		</svg>
-		<input type="search" placeholder="Buscar por nome, marca ou nota..." autocomplete="off" data-filter-search />
-	</label>
-	<button type="button" class="catalog-filters-toggle" aria-expanded="false" aria-controls="catalog-filters" data-filters-toggle>
-		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-			<path d="M4 6h16M7 12h10M10 18h4"></path>
-		</svg>
-		<span>Filtros</span>
-		<span class="catalog-filters-count" data-filters-count hidden>0</span>
-		<svg class="catalog-filters-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-			<path d="M4 6l4 4 4-4"></path>
-		</svg>
-	</button>
-	<div class="catalog-filters" id="catalog-filters">
-		<label class="catalog-select">
-			<span class="visually-hidden">Marca</span>
-			<select data-filter-brand>
-				<option value="">Todas as marcas</option>
-				@foreach (var brand in Model.Brands)
-				{
-					<option value="@brand">@brand</option>
-				}
-			</select>
-		</label>
-		<label class="catalog-select">
-			<span class="visually-hidden">Família olfativa</span>
-			<select data-filter-family>
-				<option value="">Todas as famílias</option>
-				@foreach (var family in Model.Families)
-				{
-					<option value="@family">@family</option>
-				}
-			</select>
-		</label>
-		<label class="catalog-select catalog-sort">
-			<span class="visually-hidden">Ordenar por</span>
-			<select data-filter-sort>
-				<option value="relevance">Relevância</option>
-				<option value="price-asc">Menor preço</option>
-				<option value="price-desc">Maior preço</option>
-				<option value="name-asc">Nome (A-Z)</option>
-				<option value="name-desc">Nome (Z-A)</option>
-			</select>
-		</label>
-		<label class="catalog-check">
-			<input type="checkbox" data-filter-available />
-			<span>Só disponíveis</span>
-		</label>
-		<button type="button" class="catalog-favorites-toggle" aria-pressed="false" data-filter-favorites>
-			<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-				<path d="@heartPath"></path>
-			</svg>
-			<span>Favoritos</span>
-			<span class="catalog-favorites-count" data-favorites-count hidden>0</span>
-		</button>
-	</div>
-</section>
+<partial name="_CatalogToolbar" model="Model" />
 
 <div class="catalog-status">
 	<p class="catalog-results" aria-live="polite" data-catalog-count>@perfumes.Count perfumes</p>
@@ -91,13 +29,14 @@
 		var boxImageUrl = perfume.BoxImagePath is not null ? Url.Content(perfume.BoxImagePath) : null;
 		var defaultSize = perfume.DefaultSize;
 		var availableSizes = perfume.Sizes.Where(size => size.IsAvailable).ToList();
-		var searchText = string.Join(' ', new[] { perfume.Name, perfume.Brand, perfume.OlfactoryFamily, perfume.Concentration }
-			.Concat(perfume.TopNotes).Concat(perfume.HeartNotes).Concat(perfume.BaseNotes).Concat(perfume.Occasions));
+		var searchText = string.Join(' ', new[] { perfume.Name, perfume.Brand, perfume.OlfactoryFamily, perfume.Concentration, perfume.Projection }
+			.Concat(perfume.TopNotes).Concat(perfume.HeartNotes).Concat(perfume.BaseNotes).Concat(perfume.Occasions).Concat(perfume.Seasons).Concat(perfume.TimesOfDay));
 		<div class="col perfume-tone-@(index % 4 + 1)" data-catalog-item
 			 data-id="@perfume.Id"
 			 data-name="@perfume.Name"
 			 data-brand="@perfume.Brand"
 			 data-family="@perfume.OlfactoryFamily"
+			 data-occasions="@string.Join('|', perfume.Occasions)"
 			 data-search="@searchText"
 			 data-price="@InvariantPrice(perfume.Price)"
 			 data-available="@(perfume.IsAvailable ? "true" : "false")"
@@ -203,92 +142,68 @@
 						</div>
 					</div>
 					<div class="perfume-detail-info">
-						@if (!string.IsNullOrEmpty(perfume.Brand))
-						{
-							<span class="perfume-detail-brand">@perfume.Brand</span>
-						}
-						<span class="perfume-detail-family">@perfume.OlfactoryFamily</span>
-						<h2 class="perfume-detail-name" id="perfume-modal-title">@perfume.Name</h2>
-						<p class="perfume-detail-description">@perfume.Description</p>
-
-						<div class="perfume-detail-meta">
+						<div class="perfume-detail-header">
 							@if (!string.IsNullOrEmpty(perfume.Brand))
 							{
-								<span><strong>Marca</strong>@perfume.Brand</span>
+								<span class="perfume-detail-brand">@perfume.Brand</span>
 							}
-							<span><strong>Concentração</strong>@perfume.Concentration</span>
-							<span><strong>Fixação</strong>@perfume.Longevity</span>
+							<h2 class="perfume-detail-name" id="perfume-modal-title">@perfume.Name</h2>
+							<p class="perfume-detail-description">@perfume.Description</p>
+
+							<partial name="_PerfumeFacts" model="perfume" />
 						</div>
+						<div class="perfume-detail-body">
+							<partial name="_PerfumeOccasions" model="perfume" />
 
-						<h3 class="perfume-detail-section-title">Pirâmide olfativa</h3>
-						<ul class="perfume-notes">
-							@foreach (var (layer, notes) in new[] { ("Saída", perfume.TopNotes), ("Corpo", perfume.HeartNotes), ("Fundo", perfume.BaseNotes) })
-							{
-								<li class="perfume-notes-layer">
-									<span class="perfume-notes-label">@layer</span>
-									<span class="perfume-chips">
-										@foreach (var note in notes)
-										{
-											<span class="perfume-chip">@note</span>
-										}
-									</span>
-								</li>
-							}
-						</ul>
+							<h3 class="perfume-detail-section-title">Notas olfativas</h3>
+							<partial name="_PerfumeNotes" model="perfume" />
 
-						<h3 class="perfume-detail-section-title">Ocasiões recomendadas</h3>
-						<div class="perfume-chips">
-							@foreach (var occasion in perfume.Occasions)
-							{
-								<span class="perfume-chip perfume-chip-occasion">@occasion</span>
-							}
-						</div>
-
-						<h3 class="perfume-detail-section-title" id="perfume-size-title-@perfume.Id">Tamanho</h3>
-						<div class="perfume-sizes" role="radiogroup" aria-labelledby="perfume-size-title-@perfume.Id" data-size-picker>
-							@foreach (var size in perfume.Sizes)
-							{
-								<label class="perfume-size @(size.IsAvailable ? null : "is-sold-out")">
-									<input type="radio" name="perfume-size-@perfume.Id" value="@size.Label"
-										   checked="@(ReferenceEquals(size, defaultSize))"
-										   disabled="@(!size.IsAvailable)"
-										   data-size-option
-										   data-size-price="@InvariantPrice(size.Price)"
-										   data-size-price-display="@FormatPrice(size.Price)"
-										   data-size-stock="@size.Stock"
-										   data-size-stock-label="@size.StockLabel"
-										   data-size-stock-state="@size.StockState" />
-									<span class="perfume-size-label">@size.Label</span>
-									<span class="perfume-size-price">@(size.IsAvailable ? FormatPrice(size.Price) : "Esgotado")</span>
-								</label>
-							}
-						</div>
-
-						@if (defaultSize is not null)
-						{
-							<p class="perfume-stock is-@defaultSize.StockState" data-size-stock-text>@defaultSize.StockLabel</p>
-
-							<div class="perfume-detail-price" data-size-price-text>@FormatPrice(defaultSize.Price)</div>
-
-							<div class="perfume-detail-actions">
-								<button type="button" class="perfume-add-button perfume-add-button-lg" data-cart-add
-										data-cart-id="@perfume.Id"
-										data-cart-name="@perfume.Name"
-										data-cart-brand="@perfume.Brand"
-										data-cart-size="@defaultSize.Label"
-										data-cart-price="@InvariantPrice(defaultSize.Price)"
-										data-cart-stock="@defaultSize.Stock"
-										data-cart-image="@bottleImageUrl"
-										disabled="@(!perfume.IsAvailable)">
-									@(perfume.IsAvailable ? "Adicionar ao carrinho" : "Esgotado")
-								</button>
-								<button type="button" class="perfume-fav-button perfume-fav-button-lg" aria-pressed="false" aria-label="Favoritar @perfume.Name" title="Favoritar" data-favorite-toggle data-favorite-id="@perfume.Id">
-									<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-										<path d="@heartPath"></path>
-									</svg>
-								</button>
+							<h3 class="perfume-detail-section-title" id="perfume-size-title-@perfume.Id">Tamanho</h3>
+							<div class="perfume-sizes" role="radiogroup" aria-labelledby="perfume-size-title-@perfume.Id" data-size-picker>
+								@foreach (var size in perfume.Sizes)
+								{
+									<label class="perfume-size @(size.IsAvailable ? null : "is-sold-out")">
+										<input type="radio" name="perfume-size-@perfume.Id" value="@size.Label"
+											   checked="@(ReferenceEquals(size, defaultSize))"
+											   disabled="@(!size.IsAvailable)"
+											   data-size-option
+											   data-size-price="@InvariantPrice(size.Price)"
+											   data-size-price-display="@FormatPrice(size.Price)"
+											   data-size-stock="@size.Stock"
+											   data-size-stock-label="@size.StockLabel"
+											   data-size-stock-state="@size.StockState" />
+										<span class="perfume-size-label">@size.Label</span>
+										<span class="perfume-size-price">@(size.IsAvailable ? FormatPrice(size.Price) : "Esgotado")</span>
+									</label>
+								}
 							</div>
-						}
+
+							@if (defaultSize is not null)
+							{
+								<p class="perfume-stock is-@defaultSize.StockState" data-size-stock-text>@defaultSize.StockLabel</p>
+
+								<div class="perfume-detail-price" data-size-price-text>@FormatPrice(defaultSize.Price)</div>
+
+								<div class="perfume-detail-actions">
+									<button type="button" class="perfume-add-button perfume-add-button-lg" data-cart-add
+											data-cart-id="@perfume.Id"
+											data-cart-name="@perfume.Name"
+											data-cart-brand="@perfume.Brand"
+											data-cart-size="@defaultSize.Label"
+											data-cart-price="@InvariantPrice(defaultSize.Price)"
+											data-cart-stock="@defaultSize.Stock"
+											data-cart-image="@bottleImageUrl"
+											disabled="@(!perfume.IsAvailable)">
+										@(perfume.IsAvailable ? "Adicionar ao carrinho" : "Esgotado")
+									</button>
+									<button type="button" class="perfume-fav-button perfume-fav-button-lg" aria-pressed="false" aria-label="Favoritar @perfume.Name" title="Favoritar" data-favorite-toggle data-favorite-id="@perfume.Id">
+										<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+											<path d="@heartPath"></path>
+										</svg>
+									</button>
+								</div>
+							}
+						</div>
 					</div>
 
 					@if (Model.SimilarPerfumes.TryGetValue(perfume.Id, out var similarPerfumes) && similarPerfumes.Count > 0)
@@ -346,6 +261,8 @@
 		<div class="perfume-modal-content"></div>
 	</div>
 </div>
+
+<partial name="_GenderSwitch" model="@("Catalog")" />
 
 @section Scripts {
 	<script src="~/js/catalog.js" asp-append-version="true"></script>

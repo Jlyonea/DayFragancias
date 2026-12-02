@@ -137,7 +137,16 @@ public class PerfumeService(IPerfumeRepository perfumeRepository, IImageStorage 
         perfume.Price = input.Price;
         perfume.Concentration = input.Concentration.Trim();
         perfume.Longevity = input.Longevity.Trim();
+        perfume.Projection = input.Projection.Trim();
+        perfume.Seasons = JoinDistinct(input.Seasons);
+        perfume.TimesOfDay = JoinDistinct(input.TimesOfDay);
     }
+
+    private static string JoinDistinct(IEnumerable<string> values) =>
+        string.Join(", ", values
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Select(value => value.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase));
 
     private async Task ApplyNotesAsync(Perfume perfume, PerfumeInput input, CancellationToken cancellationToken)
     {

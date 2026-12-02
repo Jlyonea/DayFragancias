@@ -37,6 +37,7 @@ public class CatalogController(IPerfumeCatalog catalog) : Controller
             Perfumes = perfumes,
             Brands = GetDistinctSorted(perfumes.Select(perfume => perfume.Brand)),
             Families = GetDistinctSorted(perfumes.SelectMany(perfume => perfume.OlfactoryFamily.Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))),
+            Occasions = GetDistinctSorted(perfumes.SelectMany(perfume => perfume.Occasions)),
             SimilarPerfumes = perfumes.ToDictionary(
                 perfume => perfume.Id,
                 perfume => catalog.GetSimilar(perfume, SimilarCount))

@@ -1,0 +1,61 @@
+@{
+	var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+	string ActiveClass(string action) => currentAction == action ? "active" : string.Empty;
+	var isSignedIn = User.Identity?.IsAuthenticated == true;
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="robots" content="noindex, nofollow" />
+	<title>@ViewData["Title"] - DayFragrâncias Vendedor</title>
+	<script type="importmap"></script>
+	<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/storefront.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/seller.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/DayFragrancias.styles.css" asp-append-version="true" />
+</head>
+<body class="seller-app @ViewData["Theme"]">
+	<header class="site-header">
+		<nav class="navbar navbar-expand-sm navbar-dark mb-4">
+			<div class="container">
+				<a class="navbar-brand site-brand" asp-controller="Seller" asp-action="Index">Day<span>Fragrâncias</span></a>
+				<span class="seller-badge">Vendedor</span>
+				@if (isSignedIn)
+				{
+					<button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="sellerNavbar"
+							aria-expanded="false" aria-label="Abrir menu">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+					<div class="navbar-collapse collapse d-sm-inline-flex justify-content-end" id="sellerNavbar">
+						<ul class="navbar-nav site-nav align-items-sm-center">
+							<li class="nav-item">
+								<a class="nav-link nav-male @ActiveClass("Male")" asp-controller="Seller" asp-action="Male">MASCULINO</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link nav-female @ActiveClass("Female")" asp-controller="Seller" asp-action="Female">FEMININO</a>
+							</li>
+							<li class="nav-item">
+								<form method="post" asp-controller="Seller" asp-action="Logout" class="seller-logout-form">
+									<button type="submit" class="seller-logout-button">Sair</button>
+								</form>
+							</li>
+						</ul>
+					</div>
+				}
+			</div>
+		</nav>
+	</header>
+	<div class="container site-main">
+		<main role="main" class="pb-4">
+			@RenderBody()
+		</main>
+	</div>
+
+	<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="~/js/site.js" asp-append-version="true"></script>
+	@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

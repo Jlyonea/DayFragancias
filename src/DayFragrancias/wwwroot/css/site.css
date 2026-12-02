@@ -1,10 +1,12 @@
+/* --sf-text-scale enlarges all rem-based text; page titles divide by it to keep their size. */
 html {
-  font-size: 14px;
+  --sf-text-scale: 1.0625;
+  font-size: calc(14px * var(--sf-text-scale));
 }
 
 @media (min-width: 768px) {
   html {
-    font-size: 16px;
+    font-size: calc(16px * var(--sf-text-scale));
   }
 }
 

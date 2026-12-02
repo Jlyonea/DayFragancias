@@ -129,12 +129,15 @@ public sealed class JsonPerfumeCatalog : IPerfumeCatalog
         Description = record.Description?.Trim() ?? string.Empty,
         Concentration = record.Concentration?.Trim() ?? string.Empty,
         Longevity = record.Longevity?.Trim() ?? string.Empty,
+        Projection = record.Projection?.Trim() ?? string.Empty,
+        Seasons = CleanList(record.Seasons),
+        TimesOfDay = CleanList(record.TimesOfDay),
         BottleImagePath = record.BottleImagePath ?? string.Empty,
         BoxImagePath = string.IsNullOrWhiteSpace(record.BoxImagePath) ? null : record.BoxImagePath,
         TopNotes = record.TopNotes ?? [],
         HeartNotes = record.HeartNotes ?? [],
         BaseNotes = record.BaseNotes ?? [],
-        Occasions = record.Occasions ?? [],
+        Occasions = CleanList(record.Occasions).Where(occasion => !PerfumeProfile.IsSeasonOrTimeOfDay(occasion)).ToList(),
         Sizes = record.Sizes!
             .Where(size => !string.IsNullOrWhiteSpace(size.Label) && size.Price > 0)
             .Select(size => new PerfumeSizeViewModel
@@ -145,6 +148,13 @@ public sealed class JsonPerfumeCatalog : IPerfumeCatalog
             })
             .ToList()
     };
+
+    private static List<string> CleanList(List<string>? values) =>
+        values?
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Select(value => value.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList() ?? [];
 
     private static HashSet<string> GetFamilyTokens(PerfumeViewModel perfume) =>
         perfume.OlfactoryFamily
@@ -167,6 +177,9 @@ public sealed class JsonPerfumeCatalog : IPerfumeCatalog
         string? Description,
         string? Concentration,
         string? Longevity,
+        string? Projection,
+        List<string>? Seasons,
+        List<string>? TimesOfDay,
         string? BottleImagePath,
         string? BoxImagePath,
         List<string>? TopNotes,

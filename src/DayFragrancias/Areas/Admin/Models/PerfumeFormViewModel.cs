@@ -41,6 +41,19 @@ public class PerfumeFormViewModel
     [Display(Name = "Fixação")]
     public string Longevity { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Informe a projeção.")]
+    [StringLength(40, ErrorMessage = "Máximo de {1} caracteres.")]
+    [Display(Name = "Projeção")]
+    public string Projection { get; set; } = string.Empty;
+
+    [Display(Name = "Melhor época")]
+    public List<string> Seasons { get; set; } = [];
+
+    [Display(Name = "Melhor momento")]
+    public List<string> TimesOfDay { get; set; } = [];
+
+    public static IReadOnlyList<string> ProjectionOptions { get; } = ["Suave", "Moderada", "Forte", "Muito forte"];
+
     [StringLength(500, ErrorMessage = "Máximo de {1} caracteres.")]
     [Display(Name = "Notas de saída")]
     public string? TopNotes { get; set; }
