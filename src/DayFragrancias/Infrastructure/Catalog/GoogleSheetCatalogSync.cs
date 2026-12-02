@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 namespace DayFragrancias.Infrastructure.Catalog;
 
 /// <summary>
-/// Downloads the "Perfumes" and "Tamanhos" tabs of the Google spreadsheet as CSV, copies the product images to the local cache
+/// Reads the "Perfumes" and "Tamanhos" tabs (local .xlsx file or Google spreadsheet exported as CSV), copies the product images to the local cache
 /// and writes Data/sheet-cache/perfumes.json, which <see cref="JsonPerfumeCatalog"/> reloads on change. A failed sync keeps the previous data.
 /// </summary>
 public sealed class GoogleSheetCatalogSync(
@@ -37,6 +37,11 @@ public sealed class GoogleSheetCatalogSync(
     };
 
     private static readonly HashSet<string> AllKeywords = new(StringComparer.Ordinal) { "todas", "todos", "ambos", "qualquer" };
+
+    private static readonly HashSet<string> LocalImageExtensions = new(ImageExtensions.Values.Append(".jpeg"), StringComparer.OrdinalIgnoreCase);
+
+    private const string PerfumesTab = "Perfumes";
+    private const string SizesTab = "Tamanhos";
 
     private readonly SemaphoreSlim _gate = new(1, 1);
 
@@ -72,20 +77,45 @@ public sealed class GoogleSheetCatalogSync(
         var warnings = new List<string>();
         if (!settings.IsConfigured)
         {
-            return Failure("Os links da planilha (Catalog:Sheet:PerfumesUrl e SizesUrl) não estão configurados.", warnings);
+            return Failure("A planilha não está configurada (Catalog:Sheet:LocalPath, ou PerfumesUrl e SizesUrl).", warnings);
         }
 
         var client = httpClientFactory.CreateClient(HttpClientName);
         CsvTable perfumesTable;
         CsvTable sizesTable;
-        try
+        string? localImagesFolder = null;
+        if (settings.UsesLocalFile)
         {
-            perfumesTable = CsvTable.Parse(await DownloadCsvAsync(client, settings.PerfumesUrl!, "Perfumes", cancellationToken));
-            sizesTable = CsvTable.Parse(await DownloadCsvAsync(client, settings.SizesUrl!, "Tamanhos", cancellationToken));
+            var filePath = settings.GetLocalFilePath(environment.ContentRootPath);
+            if (!File.Exists(filePath))
+            {
+                return Failure($"Arquivo da planilha não encontrado: {filePath}", warnings);
+            }
+
+            try
+            {
+                var tables = XlsxWorkbook.ReadTables(filePath, PerfumesTab, SizesTab);
+                perfumesTable = tables[PerfumesTab];
+                sizesTable = tables[SizesTab];
+            }
+            catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException)
+            {
+                return Failure(exception is InvalidDataException ? exception.Message : $"Não foi possível abrir o arquivo {Path.GetFileName(filePath)}: {exception.Message}", warnings);
+            }
+
+            localImagesFolder = Path.GetDirectoryName(filePath);
         }
-        catch (Exception exception) when (exception is HttpRequestException or InvalidDataException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        else
         {
-            return Failure(exception.Message, warnings);
+            try
+            {
+                perfumesTable = CsvTable.Parse(await DownloadCsvAsync(client, settings.PerfumesUrl!, "Perfumes", cancellationToken));
+                sizesTable = CsvTable.Parse(await DownloadCsvAsync(client, settings.SizesUrl!, "Tamanhos", cancellationToken));
+            }
+            catch (Exception exception) when (exception is HttpRequestException or InvalidDataException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+            {
+                return Failure(exception.Message, warnings);
+            }
         }
 
         if (!perfumesTable.HasColumn("Nome") || !perfumesTable.HasColumn("ID"))
@@ -107,7 +137,7 @@ public sealed class GoogleSheetCatalogSync(
         var seenIds = new HashSet<int>();
         foreach (var row in perfumesTable.Rows)
         {
-            var record = await ReadPerfumeAsync(row, sizesByPerfume, seenIds, client, imagesDirectory, usedImages, warnings, cancellationToken);
+            var record = await ReadPerfumeAsync(row, sizesByPerfume, seenIds, client, imagesDirectory, localImagesFolder, usedImages, warnings, cancellationToken);
             if (record is not null)
             {
                 records.Add(record);
@@ -196,6 +226,7 @@ public sealed class GoogleSheetCatalogSync(
         HashSet<int> seenIds,
         HttpClient client,
         string imagesDirectory,
+        string? localImagesFolder,
         HashSet<string> usedImages,
         List<string> warnings,
         CancellationToken cancellationToken)
@@ -243,14 +274,14 @@ public sealed class GoogleSheetCatalogSync(
             return null;
         }
 
-        var bottleImage = await ResolveImageAsync(row.Get("Imagem frasco", "Imagem"), $"{where} ({name}), imagem do frasco", client, imagesDirectory, usedImages, warnings, cancellationToken);
+        var bottleImage = await ResolveImageAsync(row.Get("Imagem frasco", "Imagem"), $"{where} ({name}), imagem do frasco", client, imagesDirectory, localImagesFolder, usedImages, warnings, cancellationToken);
         if (bottleImage is null)
         {
             bottleImage = gender == PerfumeGender.Female ? "~/images/perfumes/female-1.svg" : "~/images/perfumes/male-1.svg";
             AddWarning(warnings, $"{where} ({name}): sem imagem do frasco; usando a ilustração padrão.");
         }
 
-        var boxImage = await ResolveImageAsync(row.Get("Imagem caixa"), $"{where} ({name}), imagem da caixa", client, imagesDirectory, usedImages, warnings, cancellationToken);
+        var boxImage = await ResolveImageAsync(row.Get("Imagem caixa"), $"{where} ({name}), imagem da caixa", client, imagesDirectory, localImagesFolder, usedImages, warnings, cancellationToken);
 
         return new PerfumeRecord(
             id,
@@ -299,12 +330,16 @@ public sealed class GoogleSheetCatalogSync(
         return result;
     }
 
-    /// <summary>Returns the app-relative path of the image, downloading Drive/web images to the local cache once.</summary>
+    /// <summary>
+    /// Returns the app-relative path of the image: Drive/web images are downloaded to the local cache once; file names come from
+    /// wwwroot/images/perfumes or, for a local spreadsheet, from paths relative to the spreadsheet folder (copied to the cache).
+    /// </summary>
     private async Task<string?> ResolveImageAsync(
         string cell,
         string where,
         HttpClient client,
         string imagesDirectory,
+        string? localImagesFolder,
         HashSet<string> usedImages,
         List<string> warnings,
         CancellationToken cancellationToken)
@@ -316,7 +351,15 @@ public sealed class GoogleSheetCatalogSync(
 
         if (!Uri.TryCreate(cell, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
         {
-            return LocalImagePath(cell, where, warnings);
+            var localImage = LocalImagePath(cell) ?? CopyLocalImage(cell, localImagesFolder, imagesDirectory, usedImages);
+            if (localImage is null)
+            {
+                AddWarning(warnings, localImagesFolder is null
+                    ? $"{where}: arquivo \"{cell}\" não encontrado em wwwroot."
+                    : $"{where}: arquivo \"{cell}\" não encontrado em wwwroot/images/perfumes nem na pasta da planilha.");
+            }
+
+            return localImage;
         }
 
         var driveId = SheetValueParser.GetDriveFileId(cell);
@@ -349,7 +392,7 @@ public sealed class GoogleSheetCatalogSync(
         return $"~{CatalogSheetOptions.ImagesRequestPath}/{fileName}";
     }
 
-    private string? LocalImagePath(string cell, string where, List<string> warnings)
+    private string? LocalImagePath(string cell)
     {
         var path = cell.Replace('\\', '/');
         if (!path.StartsWith("~/", StringComparison.Ordinal))
@@ -358,13 +401,43 @@ public sealed class GoogleSheetCatalogSync(
         }
 
         var physicalPath = Path.Combine(environment.WebRootPath ?? string.Empty, path[2..].Replace('/', Path.DirectorySeparatorChar));
-        if (!File.Exists(physicalPath))
+        return File.Exists(physicalPath) ? path : null;
+    }
+
+    /// <summary>Copies an image file referenced by the local spreadsheet into the cache; the name changes when the file changes.</summary>
+    private string? CopyLocalImage(string cell, string? sourceFolder, string imagesDirectory, HashSet<string> usedImages)
+    {
+        if (sourceFolder is null)
         {
-            AddWarning(warnings, $"{where}: arquivo \"{cell}\" não encontrado em wwwroot.");
             return null;
         }
 
-        return path;
+        try
+        {
+            var sourcePath = Path.GetFullPath(Path.Combine(sourceFolder, cell));
+            var extension = Path.GetExtension(sourcePath).ToLowerInvariant();
+            var source = new FileInfo(sourcePath);
+            if (!LocalImageExtensions.Contains(extension) || !source.Exists || source.Length == 0 || source.Length > MaxImageBytes)
+            {
+                return null;
+            }
+
+            var stamp = $"{sourcePath}|{source.Length}|{source.LastWriteTimeUtc.Ticks}";
+            var fileName = $"local-{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(stamp)))[..20].ToLowerInvariant()}{extension}";
+            var target = Path.Combine(imagesDirectory, fileName);
+            if (!File.Exists(target))
+            {
+                File.Copy(sourcePath, target, overwrite: true);
+            }
+
+            usedImages.Add(fileName);
+            return $"~{CatalogSheetOptions.ImagesRequestPath}/{fileName}";
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            logger.LogWarning(exception, "Could not copy local image {Cell}.", cell);
+            return null;
+        }
     }
 
     private async Task<string?> TryDownloadImageAsync(HttpClient client, string url, string directory, string baseName, CancellationToken cancellationToken)

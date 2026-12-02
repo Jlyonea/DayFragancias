@@ -30,7 +30,7 @@
 				<h2 class="catalog-sync-title" id="catalogSyncTitle">Catálogo</h2>
 				<p class="catalog-sync-text">
 					@Model.PerfumeCount perfumes no site &middot;
-					@(Model.IsSheetConfigured ? $"fonte: planilha Google (atualiza a cada {Model.RefreshMinutes} min)" : "fonte: dados de exemplo (planilha não configurada)")
+					@(Model.IsSheetConfigured ? $"fonte: {(Model.UsesLocalFile ? "planilha local (.xlsx)" : "planilha Google")} (atualiza a cada {Model.RefreshMinutes} min)" : "fonte: dados de exemplo (planilha não configurada)")
 				</p>
 			</div>
 			@if (Model.IsSheetConfigured)

@@ -26,13 +26,14 @@ public class SellerController(
 
     private const string MaleTheme = "theme-male";
     private const string FemaleTheme = "theme-female";
-    private const int SimilarCount = 4;
+    private const int SimilarCount = 3;
 
     [HttpGet("")]
     public IActionResult Index() =>
         View(new SellerHomeViewModel
         {
             IsSheetConfigured = sheetOptions.CurrentValue.IsConfigured,
+            UsesLocalFile = sheetOptions.CurrentValue.UsesLocalFile,
             RefreshMinutes = sheetOptions.CurrentValue.RefreshMinutes,
             PerfumeCount = catalog.GetAll().Count,
             LastSync = syncStatus.Last,

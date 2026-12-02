@@ -1385,6 +1385,17 @@ body.queue-viewing .perfume-modal {
   transition: none !important;
 }
 
+/* Large screens: the three alternatives always share a single row. */
+@media (min-width: 992px) {
+  .seller-app .perfume-similar-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .seller-app .perfume-similar-card {
+    min-width: 0;
+  }
+}
+
 /* Tablet (portrait): larger similar-perfume cards so the alternatives are easy to read and tap. */
 @media (orientation: portrait) and (min-width: 600px) and (max-width: 1439.98px) {
   .seller-app .perfume-similar-list {

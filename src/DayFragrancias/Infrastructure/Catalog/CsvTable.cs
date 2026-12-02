@@ -17,9 +17,11 @@ public sealed class CsvTable
     /// <summary>Data rows that have at least one filled cell.</summary>
     public IReadOnlyList<CsvRow> Rows { get; }
 
-    public static CsvTable Parse(string text)
+    public static CsvTable Parse(string text) => FromRecords(ReadRecords(text.TrimStart('\uFEFF')));
+
+    /// <summary>Builds the table from rows already split into cells (index 0 = sheet row 1).</summary>
+    public static CsvTable FromRecords(IReadOnlyList<IReadOnlyList<string>> records)
     {
-        var records = ReadRecords(text.TrimStart('\uFEFF'));
         var columns = new Dictionary<string, int>(StringComparer.Ordinal);
         if (records.Count > 0)
         {
