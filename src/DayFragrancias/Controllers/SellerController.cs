@@ -10,8 +10,9 @@ using DayFragrancias.Models;
 
 namespace DayFragrancias.Controllers;
 
-/// <summary>Seller hub at the site root: catalog lookup for the seller, without cart or checkout.</summary>
+/// <summary>Seller hub under /admin: catalog lookup for the seller, without cart or checkout.</summary>
 [Authorize]
+[Route("admin")]
 public class SellerController(IPerfumeCatalog catalog, ISellerPinValidator pinValidator) : Controller
 {
     public const string LoginRateLimitPolicy = "seller-login";

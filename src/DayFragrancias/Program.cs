@@ -17,8 +17,8 @@ builder.Services.AddSingleton<NoteIllustrationProvider>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/login";
-        options.LogoutPath = "/logout";
+        options.LoginPath = "/admin/login";
+        options.LogoutPath = "/admin/logout";
         options.Cookie.Name = "DayFragrancias.Seller";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Strict;
@@ -60,11 +60,13 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-// Customer storefront (cart + WhatsApp) lives under /store; the root belongs to the seller hub (SellerController).
+// Customer storefront (cart + WhatsApp) lives under /store; the seller hub (SellerController) lives under /admin.
 app.MapControllerRoute(
     name: "store",
     pattern: "store/{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+// The site root opens the seller hub.
+app.MapGet("/", () => Results.Redirect("/admin"));
 
 app.Run();
