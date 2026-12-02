@@ -1460,3 +1460,87 @@ body.queue-viewing .perfume-modal {
     margin-left: 0;
   }
 }
+
+/* ---------- Catalog spreadsheet sync (seller home) ---------- */
+.catalog-sync {
+  max-width: 1080px;
+  margin: 2rem auto 0;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--sf-card-border);
+  border-radius: 18px;
+  background: var(--sf-panel-bg);
+  color: var(--sf-text);
+}
+
+.catalog-sync-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.catalog-sync-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.catalog-sync-text,
+.catalog-sync-state {
+  margin: 0;
+  color: var(--sf-muted);
+  font-size: 0.95rem;
+}
+
+.catalog-sync-state {
+  margin-top: 0.85rem;
+  font-weight: 600;
+}
+
+.catalog-sync-state.is-ok {
+  color: #2e9d5b;
+}
+
+.catalog-sync-state.is-error {
+  color: #d6455d;
+}
+
+.catalog-sync-form {
+  margin: 0;
+}
+
+.catalog-sync-button {
+  min-height: 44px;
+  padding: 0.55rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sf-accent);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.catalog-sync-button:hover,
+.catalog-sync-button:focus-visible {
+  filter: brightness(1.1);
+}
+
+.catalog-sync-warnings {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.catalog-sync-warnings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.catalog-sync-warnings ul {
+  max-height: 260px;
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  overflow-y: auto;
+  color: var(--sf-muted);
+}

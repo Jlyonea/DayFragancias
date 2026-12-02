@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # User uploaded images
 **/wwwroot/uploads/
+
+# Catalog synced from the Google spreadsheet (data + downloaded images)
+**/Data/sheet-cache/

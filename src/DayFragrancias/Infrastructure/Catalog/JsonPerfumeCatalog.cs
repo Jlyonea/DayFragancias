@@ -1,55 +1,54 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using DayFragrancias.Application.Interfaces;
 using DayFragrancias.Domain.Entities;
 using DayFragrancias.Models;
+using Microsoft.Extensions.Options;
 
 namespace DayFragrancias.Infrastructure.Catalog;
 
-/// <summary>Loads products from Data/perfumes.json and reloads them whenever the file changes.</summary>
+/// <summary>Loads products from the spreadsheet cache (when Catalog:Sheet is configured) or Data/perfumes.json, reloading whenever the file changes.</summary>
 public sealed class JsonPerfumeCatalog : IPerfumeCatalog
 {
     private const int FamilyMatchWeight = 3;
     private const int NoteMatchWeight = 1;
     private const int BrandMatchWeight = 1;
 
-    private static readonly JsonSerializerOptions SerializerOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        ReadCommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
-        Converters = { new JsonStringEnumConverter() }
-    };
-
     private static readonly char[] FamilySeparators = ['/', ',', '-'];
 
-    private readonly string _filePath;
+    private readonly string _fallbackFilePath;
+    private readonly string _sheetCacheFilePath;
+    private readonly IOptionsMonitor<CatalogSheetOptions> _sheetOptions;
     private readonly ILogger<JsonPerfumeCatalog> _logger;
     private readonly Lock _sync = new();
     private IReadOnlyList<PerfumeViewModel> _perfumes = [];
+    private string? _loadedFilePath;
     private DateTime _loadedWriteTimeUtc = DateTime.MinValue;
 
-    public JsonPerfumeCatalog(IWebHostEnvironment environment, ILogger<JsonPerfumeCatalog> logger)
+    public JsonPerfumeCatalog(IWebHostEnvironment environment, IOptionsMonitor<CatalogSheetOptions> sheetOptions, ILogger<JsonPerfumeCatalog> logger)
     {
-        _filePath = Path.Combine(environment.ContentRootPath, "Data", "perfumes.json");
+        _fallbackFilePath = Path.Combine(environment.ContentRootPath, "Data", "perfumes.json");
+        _sheetCacheFilePath = CatalogSheetOptions.GetCacheFilePath(environment.ContentRootPath);
+        _sheetOptions = sheetOptions;
         _logger = logger;
     }
 
     public IReadOnlyList<PerfumeViewModel> GetAll()
     {
-        if (!File.Exists(_filePath))
+        var filePath = _sheetOptions.CurrentValue.IsConfigured && File.Exists(_sheetCacheFilePath) ? _sheetCacheFilePath : _fallbackFilePath;
+        if (!File.Exists(filePath))
         {
-            _logger.LogWarning("Catalog file not found at {FilePath}.", _filePath);
+            _logger.LogWarning("Catalog file not found at {FilePath}.", filePath);
             return [];
         }
 
-        var writeTimeUtc = File.GetLastWriteTimeUtc(_filePath);
+        var writeTimeUtc = File.GetLastWriteTimeUtc(filePath);
         lock (_sync)
         {
-            if (writeTimeUtc != _loadedWriteTimeUtc)
+            if (writeTimeUtc != _loadedWriteTimeUtc || filePath != _loadedFilePath)
             {
-                _perfumes = Load();
+                _perfumes = Load(filePath);
                 _loadedWriteTimeUtc = writeTimeUtc;
+                _loadedFilePath = filePath;
             }
 
             return _perfumes;
@@ -82,12 +81,12 @@ public sealed class JsonPerfumeCatalog : IPerfumeCatalog
             .ToList();
     }
 
-    private List<PerfumeViewModel> Load()
+    private List<PerfumeViewModel> Load(string filePath)
     {
         try
         {
-            using var stream = File.OpenRead(_filePath);
-            var records = JsonSerializer.Deserialize<List<PerfumeRecord>>(stream, SerializerOptions) ?? [];
+            using var stream = File.OpenRead(filePath);
+            var records = JsonSerializer.Deserialize<List<PerfumeRecord>>(stream, CatalogJson.Options) ?? [];
             var perfumes = new List<PerfumeViewModel>(records.Count);
             var seenIds = new HashSet<int>();
 
@@ -113,7 +112,7 @@ public sealed class JsonPerfumeCatalog : IPerfumeCatalog
         }
         catch (Exception exception) when (exception is JsonException or IOException)
         {
-            _logger.LogError(exception, "Failed to load catalog file {FilePath}. Keeping previous data.", _filePath);
+            _logger.LogError(exception, "Failed to load catalog file {FilePath}. Keeping previous data.", filePath);
             return [.. _perfumes];
         }
     }
@@ -166,27 +165,4 @@ public sealed class JsonPerfumeCatalog : IPerfumeCatalog
             .Concat(perfume.HeartNotes)
             .Concat(perfume.BaseNotes)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-    private sealed record PerfumeRecord(
-        int Id,
-        string Name,
-        string? Brand,
-        PerfumeGender Gender,
-        bool IsFeatured,
-        string? OlfactoryFamily,
-        string? Description,
-        string? Concentration,
-        string? Longevity,
-        string? Projection,
-        List<string>? Seasons,
-        List<string>? TimesOfDay,
-        string? BottleImagePath,
-        string? BoxImagePath,
-        List<string>? TopNotes,
-        List<string>? HeartNotes,
-        List<string>? BaseNotes,
-        List<string>? Occasions,
-        List<SizeRecord>? Sizes);
-
-    private sealed record SizeRecord(string Label, decimal Price, int Stock);
 }

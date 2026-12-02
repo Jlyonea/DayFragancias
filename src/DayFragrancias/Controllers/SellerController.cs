@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using DayFragrancias.Application.Interfaces;
 using DayFragrancias.Domain.Entities;
+using DayFragrancias.Infrastructure.Catalog;
 using DayFragrancias.Models;
 
 namespace DayFragrancias.Controllers;
@@ -13,7 +15,12 @@ namespace DayFragrancias.Controllers;
 /// <summary>Seller hub under /admin: catalog lookup for the seller, without cart or checkout.</summary>
 [Authorize]
 [Route("admin")]
-public class SellerController(IPerfumeCatalog catalog, ISellerPinValidator pinValidator) : Controller
+public class SellerController(
+    IPerfumeCatalog catalog,
+    ISellerPinValidator pinValidator,
+    GoogleSheetCatalogSync catalogSync,
+    CatalogSyncStatus syncStatus,
+    IOptionsMonitor<CatalogSheetOptions> sheetOptions) : Controller
 {
     public const string LoginRateLimitPolicy = "seller-login";
 
@@ -22,7 +29,15 @@ public class SellerController(IPerfumeCatalog catalog, ISellerPinValidator pinVa
     private const int SimilarCount = 4;
 
     [HttpGet("")]
-    public IActionResult Index() => View();
+    public IActionResult Index() =>
+        View(new SellerHomeViewModel
+        {
+            IsSheetConfigured = sheetOptions.CurrentValue.IsConfigured,
+            RefreshMinutes = sheetOptions.CurrentValue.RefreshMinutes,
+            PerfumeCount = catalog.GetAll().Count,
+            LastSync = syncStatus.Last,
+            LastSuccessfulSync = syncStatus.LastSuccess
+        });
 
     [HttpGet("male")]
     public IActionResult Male() =>
@@ -90,6 +105,18 @@ public class SellerController(IPerfumeCatalog catalog, ISellerPinValidator pinVa
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction(nameof(Login));
+    }
+
+    [HttpPost("catalog/refresh")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RefreshCatalog()
+    {
+        if (catalogSync.IsConfigured)
+        {
+            await catalogSync.SyncAsync(HttpContext.RequestAborted);
+        }
+
+        return RedirectToAction(nameof(Index));
     }
 
     private IActionResult RedirectToLocal(string? returnUrl) =>
