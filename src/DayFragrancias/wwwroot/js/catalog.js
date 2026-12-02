@@ -27,6 +27,7 @@
 		modal.classList.remove('is-closing');
 		modal.hidden = false;
 		document.body.classList.add('perfume-modal-open');
+		panel.scrollTop = 0;
 
 		// Inflate the panel from the clicked card position.
 		const cardRect = card.getBoundingClientRect();
@@ -35,7 +36,7 @@
 		panel.style.setProperty('--balloon-origin-x', `${originX}px`);
 		panel.style.setProperty('--balloon-origin-y', `${originY}px`);
 
-		panel.focus();
+		panel.focus({ preventScroll: true });
 	}
 
 	function renderDetail(template) {
@@ -47,14 +48,14 @@
 		}
 	}
 
-	function switchDetail(perfumeId, scrollBehavior = 'smooth') {
+	function switchDetail(perfumeId) {
 		const template = document.getElementById(`perfume-detail-${perfumeId}`);
 		if (!template) {
 			return false;
 		}
 
 		renderDetail(template);
-		panel.scrollTo({ top: 0, behavior: scrollBehavior });
+		panel.scrollTo({ top: 0, behavior: 'instant' });
 		const cardTrigger = document.querySelector(`.perfume-card-open[data-perfume-id="${perfumeId}"]`);
 		if (cardTrigger) {
 			lastTrigger = cardTrigger;
@@ -571,7 +572,7 @@
 		panel,
 		content,
 		open: (perfumeId, origin) => openModal(origin || document.body, String(perfumeId)),
-		show: (perfumeId) => switchDetail(String(perfumeId), 'instant'),
+		show: (perfumeId) => switchDetail(String(perfumeId)),
 		close: closeModal,
 		isOpen: () => !modal.hidden && !isClosing
 	};

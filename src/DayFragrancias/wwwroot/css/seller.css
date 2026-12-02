@@ -480,6 +480,7 @@
   .seller-app .perfume-modal-panel {
 	width: 100%;
 	max-height: calc(100vh - 2.5rem);
+	max-height: calc(100dvh - 2.5rem);
   }
 
   .seller-app .perfume-modal-close {
@@ -1281,6 +1282,7 @@ body.queue-viewing .perfume-modal {
 
 body.queue-viewing .perfume-modal-panel {
   max-height: calc(100vh - 6rem);
+  max-height: calc(100dvh - 6rem);
 }
 
 @media (orientation: portrait) and (min-width: 600px) and (max-width: 1439.98px) {
@@ -1322,6 +1324,7 @@ body.queue-viewing .perfume-modal-panel {
 
   body.queue-viewing .perfume-modal-panel {
 	max-height: calc(100vh - 7rem);
+	max-height: calc(100dvh - 7rem);
   }
 
   .seller-queue-nav {
@@ -1380,4 +1383,80 @@ body.queue-viewing .perfume-modal {
 .perfume-modal-panel.is-queue-ghost * {
   animation: none !important;
   transition: none !important;
+}
+
+/* Tablet (portrait): larger similar-perfume cards so the alternatives are easy to read and tap. */
+@media (orientation: portrait) and (min-width: 600px) and (max-width: 1439.98px) {
+  .seller-app .perfume-similar-list {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  .seller-app .perfume-similar-card {
+    padding: 0.85rem;
+  }
+
+  .seller-app .perfume-similar-image {
+    width: 92px;
+    height: 92px;
+  }
+
+  .seller-app .perfume-similar-brand {
+    font-size: 0.75rem;
+  }
+
+  .seller-app .perfume-similar-name {
+    font-size: 1.1rem;
+  }
+
+  .seller-app .perfume-similar-price {
+    font-size: 1rem;
+  }
+}
+
+/* Phone: compact header - smaller brand, badge right under it and the menu button beside both. */
+@media (max-width: 575.98px) {
+  .seller-app .site-header .navbar {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .seller-app .site-header .navbar > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0;
+  }
+
+  .seller-app .site-brand {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    margin: 0;
+    padding: 0;
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+
+  .seller-app .seller-badge {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    height: 1.25rem;
+    margin: 0.25rem 0 0;
+    padding: 0 0.55rem;
+    font-size: 0.58rem;
+  }
+
+  .seller-app .site-header .navbar-toggler {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding: 0.3rem 0.55rem;
+    font-size: 1.1rem;
+  }
+
+  .seller-app .site-header .navbar-collapse {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
 }
