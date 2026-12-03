@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -20,7 +21,9 @@ public class SellerController(
     ISellerPinValidator pinValidator,
     GoogleSheetCatalogSync catalogSync,
     CatalogSyncStatus syncStatus,
-    IOptionsMonitor<CatalogSheetOptions> sheetOptions) : Controller
+    IOptionsMonitor<CatalogSheetOptions> sheetOptions,
+    IAntiforgery antiforgery,
+    ILogger<SellerController> logger) : Controller
 {
     public const string LoginRateLimitPolicy = "seller-login";
 
@@ -70,10 +73,19 @@ public class SellerController(
 
     [AllowAnonymous]
     [HttpPost("login")]
-    [ValidateAntiForgeryToken]
+    [IgnoreAntiforgeryToken]
     [EnableRateLimiting(LoginRateLimitPolicy)]
     public async Task<IActionResult> Login(SellerLoginViewModel model)
     {
+        // Validated here instead of [ValidateAntiForgeryToken]: a stale or missing token (e.g. page reopened after an app restart,
+        // or a proxy/tunnel dropping the cookie) shows the form again with a fresh token instead of a bare 400.
+        if (!await IsAntiforgeryValidAsync())
+        {
+            model.ErrorMessage = "A página expirou. Digite o PIN novamente.";
+            model.Pin = null;
+            return View(model);
+        }
+
         if (!pinValidator.IsConfigured)
         {
             model.ErrorMessage = "O PIN do vendedor ainda não foi configurado.";
@@ -118,6 +130,20 @@ public class SellerController(
         }
 
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<bool> IsAntiforgeryValidAsync()
+    {
+        try
+        {
+            await antiforgery.ValidateRequestAsync(HttpContext);
+            return true;
+        }
+        catch (AntiforgeryValidationException exception)
+        {
+            logger.LogWarning("Seller login rejected by antiforgery validation: {Reason}", exception.Message);
+            return false;
+        }
     }
 
     private IActionResult RedirectToLocal(string? returnUrl) =>
