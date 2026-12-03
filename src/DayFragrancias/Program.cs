@@ -4,6 +4,7 @@ using DayFragrancias.Controllers;
 using DayFragrancias.Infrastructure.Catalog;
 using DayFragrancias.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -36,7 +37,28 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.SameSite = SameSiteMode.Strict;
         options.ExpireTimeSpan = TimeSpan.FromDays(30);
         options.SlidingExpiration = true;
+
+        // Tunnels and proxies (e.g. VS Code port forwarding) rewrite Host to localhost, so absolute redirects would
+        // send the browser to localhost on the visitor's device; relative redirects keep it on the public address.
+        var redirectToLogin = options.Events.OnRedirectToLogin;
+        var redirectToAccessDenied = options.Events.OnRedirectToAccessDenied;
+        options.Events.OnRedirectToLogin = context =>
+        {
+            context.RedirectUri = ToRelativeUri(context.RedirectUri);
+            return redirectToLogin(context);
+        };
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            context.RedirectUri = ToRelativeUri(context.RedirectUri);
+            return redirectToAccessDenied(context);
+        };
     });
+
+// Scheme and client address from a local reverse proxy/tunnel (only loopback proxies are trusted by default).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+});
 
 // Slows down PIN guessing: a few attempts per minute for each client address.
 builder.Services.AddRateLimiter(options =>
@@ -54,6 +76,8 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -91,3 +115,6 @@ app.MapControllerRoute(
 app.MapGet("/", () => Results.Redirect("/admin"));
 
 app.Run();
+
+static string ToRelativeUri(string uri) =>
+    Uri.TryCreate(uri, UriKind.Absolute, out var absolute) ? absolute.PathAndQuery + absolute.Fragment : uri;
