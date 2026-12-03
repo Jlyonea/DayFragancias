@@ -1555,3 +1555,237 @@ body.queue-viewing .perfume-modal {
   overflow-y: auto;
   color: var(--sf-muted);
 }
+
+a.catalog-sync-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* ---------- Catalog admin (/admin/catalogo) ---------- */
+.site-nav .nav-catalog:hover,
+.site-nav .nav-catalog.active {
+  color: #8fb8ff;
+}
+
+.catalog-admin {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.catalog-admin .catalog-sync {
+  margin-top: 1.25rem;
+}
+
+.catalog-admin > .catalog-sync-state {
+  margin: 1rem 0 0;
+}
+
+.catalog-admin-tabs {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.catalog-admin-tab {
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--sf-card-border);
+  border-radius: 999px;
+  color: var(--sf-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.catalog-admin-tab.is-active,
+.catalog-admin-tab:hover {
+  border-color: var(--sf-accent);
+  color: var(--sf-accent);
+}
+
+.catalog-admin-steps {
+  margin: 0.75rem 0;
+  padding-left: 1.25rem;
+  color: var(--sf-muted);
+}
+
+.catalog-admin-upload,
+.catalog-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.catalog-admin-actions form,
+.catalog-admin-undo {
+  margin: 0;
+}
+
+.catalog-admin-undo {
+  margin-top: 1rem;
+}
+
+.catalog-admin-file {
+  max-width: 100%;
+  color: var(--sf-text);
+}
+
+.catalog-admin-secondary {
+  min-height: 44px;
+  padding: 0.55rem 1.25rem;
+  border: 1px solid var(--sf-card-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sf-text);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.catalog-admin-secondary:hover,
+.catalog-admin-secondary:focus-visible {
+  border-color: var(--sf-accent);
+  color: var(--sf-accent);
+}
+
+.catalog-admin-changes {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-admin-change {
+  padding: 0.6rem 0 0.6rem 0.85rem;
+  border-left: 3px solid var(--sf-card-border);
+}
+
+.catalog-admin-change + .catalog-admin-change {
+  margin-top: 0.5rem;
+}
+
+.catalog-admin-change.is-added {
+  border-left-color: #2e9d5b;
+}
+
+.catalog-admin-change.is-changed {
+  border-left-color: #d4a64a;
+}
+
+.catalog-admin-change.is-removed {
+  border-left-color: #d6455d;
+}
+
+.catalog-admin-change-name {
+  font-weight: 700;
+}
+
+.catalog-admin-change ul,
+.catalog-admin-missing,
+.catalog-admin-progress {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--sf-muted);
+  font-size: 0.92rem;
+}
+
+.catalog-admin-progress:empty {
+  display: none;
+}
+
+.catalog-admin-progress .is-ok {
+  color: #2e9d5b;
+}
+
+.catalog-admin-progress .is-error {
+  color: #d6455d;
+}
+
+.catalog-admin-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-admin-photo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem;
+  border: 1px solid var(--sf-card-border);
+  border-radius: 14px;
+  font-size: 0.85rem;
+}
+
+.catalog-admin-photo img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--sf-panel-image-bg);
+  object-fit: contain;
+}
+
+.catalog-admin-photo-name {
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.catalog-admin-photo-meta {
+  color: var(--sf-muted);
+}
+
+.catalog-admin-photo form {
+  margin: auto 0 0;
+}
+
+.catalog-admin-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  color: var(--sf-muted);
+  font-size: 0.8rem;
+}
+
+.catalog-admin-link input,
+.catalog-admin-link select {
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--sf-card-border);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.catalog-admin-link input:focus-visible,
+.catalog-admin-link select:focus-visible {
+  outline: 2px solid var(--sf-accent);
+  outline-offset: 1px;
+}
+
+.catalog-admin-link select option {
+  color: #1a1a1a;
+}
+
+.catalog-admin-links-save {
+  margin: 1rem 0 0;
+}
+
+.catalog-admin-delete {
+  padding: 0.25rem 0.8rem;
+  border: 1px solid #d6455d;
+  border-radius: 999px;
+  background: transparent;
+  color: #d6455d;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.catalog-admin-delete:hover,
+.catalog-admin-delete:focus-visible {
+  background: #d6455d;
+  color: #ffffff;
+}

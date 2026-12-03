@@ -3,7 +3,7 @@ using DayFragrancias.Models;
 
 namespace DayFragrancias.Infrastructure.Catalog;
 
-/// <summary>CSV export of one spreadsheet tab: the first row holds the headers, matched ignoring case and accents.</summary>
+/// <summary>One spreadsheet tab: the first row holds the headers, matched ignoring case and accents.</summary>
 public sealed class CsvTable
 {
     private readonly Dictionary<string, int> _columns;
@@ -16,8 +16,6 @@ public sealed class CsvTable
 
     /// <summary>Data rows that have at least one filled cell.</summary>
     public IReadOnlyList<CsvRow> Rows { get; }
-
-    public static CsvTable Parse(string text) => FromRecords(ReadRecords(text.TrimStart('\uFEFF')));
 
     /// <summary>Builds the table from rows already split into cells (index 0 = sheet row 1).</summary>
     public static CsvTable FromRecords(IReadOnlyList<IReadOnlyList<string>> records)
@@ -65,67 +63,6 @@ public sealed class CsvTable
         }
 
         return builder.ToString().TrimEnd();
-    }
-
-    private static List<List<string>> ReadRecords(string text)
-    {
-        var records = new List<List<string>>();
-        var record = new List<string>();
-        var field = new StringBuilder();
-        var inQuotes = false;
-
-        for (var index = 0; index < text.Length; index++)
-        {
-            var character = text[index];
-            if (inQuotes)
-            {
-                if (character != '"')
-                {
-                    field.Append(character);
-                }
-                else if (index + 1 < text.Length && text[index + 1] == '"')
-                {
-                    field.Append('"');
-                    index++;
-                }
-                else
-                {
-                    inQuotes = false;
-                }
-
-                continue;
-            }
-
-            switch (character)
-            {
-                case '"':
-                    inQuotes = true;
-                    break;
-                case ',':
-                    record.Add(field.ToString());
-                    field.Clear();
-                    break;
-                case '\r':
-                    break;
-                case '\n':
-                    record.Add(field.ToString());
-                    field.Clear();
-                    records.Add(record);
-                    record = [];
-                    break;
-                default:
-                    field.Append(character);
-                    break;
-            }
-        }
-
-        if (field.Length > 0 || record.Count > 0)
-        {
-            record.Add(field.ToString());
-            records.Add(record);
-        }
-
-        return records;
     }
 }
 

@@ -1,13 +1,12 @@
 using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
 using DayFragrancias.Domain.Entities;
 using DayFragrancias.Models;
 
 namespace DayFragrancias.Infrastructure.Catalog;
 
 /// <summary>Converts the free-text cells typed in the spreadsheet into catalog values.</summary>
-public static partial class SheetValueParser
+public static class SheetValueParser
 {
     private static readonly char[] ListSeparators = [',', ';', '\n'];
 
@@ -85,72 +84,4 @@ public static partial class SheetValueParser
         result = (int)number;
         return true;
     }
-
-    /// <summary>
-    /// Turns a Google Sheets link into its CSV download address. Browser links (…/d/{id}/edit#gid=N) become …/export?format=csv&amp;gid=N;
-    /// "publish to web" links (…/d/e/{id}/pubhtml) become …/pub?output=csv. Other links are returned unchanged.
-    /// </summary>
-    public static string ToCsvUrl(string url)
-    {
-        url = url.Trim();
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || !uri.Host.Equals("docs.google.com", StringComparison.OrdinalIgnoreCase))
-        {
-            return url;
-        }
-
-        var gid = GidRegex().Match(uri.Fragment + "&" + uri.Query) is { Success: true } match ? match.Groups[1].Value : null;
-        var gidQuery = gid is null ? string.Empty : $"&gid={gid}";
-
-        var published = PublishedSheetRegex().Match(uri.AbsolutePath);
-        if (published.Success)
-        {
-            return url.Contains("output=csv", StringComparison.OrdinalIgnoreCase)
-                ? url
-                : $"https://docs.google.com/spreadsheets/d/e/{published.Groups[1].Value}/pub?output=csv{gidQuery}{(gid is null ? string.Empty : "&single=true")}";
-        }
-
-        var sheet = SheetRegex().Match(uri.AbsolutePath);
-        if (sheet.Success)
-        {
-            return $"https://docs.google.com/spreadsheets/d/{sheet.Groups[1].Value}/export?format=csv{gidQuery}";
-        }
-
-        return url;
-    }
-
-    /// <summary>File id of a Google Drive link (…/file/d/{id}/view, open?id=, uc?id=, thumbnail?id=); null otherwise.</summary>
-    public static string? GetDriveFileId(string? url)
-    {
-        if (string.IsNullOrWhiteSpace(url) || !Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri)
-            || !(uri.Host.Equals("drive.google.com", StringComparison.OrdinalIgnoreCase)
-                || uri.Host.Equals("drive.usercontent.google.com", StringComparison.OrdinalIgnoreCase)
-                || uri.Host.Equals("docs.google.com", StringComparison.OrdinalIgnoreCase)))
-        {
-            return null;
-        }
-
-        var path = DriveFilePathRegex().Match(uri.AbsolutePath);
-        if (path.Success)
-        {
-            return path.Groups[1].Value;
-        }
-
-        var query = DriveIdQueryRegex().Match(uri.Query);
-        return query.Success ? query.Groups[1].Value : null;
-    }
-
-    [GeneratedRegex(@"[#&?]gid=(\d+)")]
-    private static partial Regex GidRegex();
-
-    [GeneratedRegex(@"/spreadsheets/d/e/([\w-]+)")]
-    private static partial Regex PublishedSheetRegex();
-
-    [GeneratedRegex(@"/spreadsheets/d/([\w-]+)")]
-    private static partial Regex SheetRegex();
-
-    [GeneratedRegex(@"/file/d/([\w-]+)")]
-    private static partial Regex DriveFilePathRegex();
-
-    [GeneratedRegex(@"[?&]id=([\w-]+)")]
-    private static partial Regex DriveIdQueryRegex();
 }

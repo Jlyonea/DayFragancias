@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Options;
 using DayFragrancias.Application.Interfaces;
 using DayFragrancias.Domain.Entities;
 using DayFragrancias.Infrastructure.Catalog;
@@ -19,9 +18,7 @@ namespace DayFragrancias.Controllers;
 public class SellerController(
     IPerfumeCatalog catalog,
     ISellerPinValidator pinValidator,
-    GoogleSheetCatalogSync catalogSync,
-    CatalogSyncStatus syncStatus,
-    IOptionsMonitor<CatalogSheetOptions> sheetOptions,
+    CatalogPublisher publisher,
     IAntiforgery antiforgery,
     ILogger<SellerController> logger) : Controller
 {
@@ -35,12 +32,9 @@ public class SellerController(
     public IActionResult Index() =>
         View(new SellerHomeViewModel
         {
-            IsSheetConfigured = sheetOptions.CurrentValue.IsConfigured,
-            UsesLocalFile = sheetOptions.CurrentValue.UsesLocalFile,
-            RefreshMinutes = sheetOptions.CurrentValue.RefreshMinutes,
             PerfumeCount = catalog.GetAll().Count,
-            LastSync = syncStatus.Last,
-            LastSuccessfulSync = syncStatus.LastSuccess
+            PublishedAt = publisher.PublishedAt,
+            StoreError = publisher.LastError
         });
 
     [HttpGet("male")]
@@ -118,18 +112,6 @@ public class SellerController(
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction(nameof(Login));
-    }
-
-    [HttpPost("catalog/refresh")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RefreshCatalog()
-    {
-        if (catalogSync.IsConfigured)
-        {
-            await catalogSync.SyncAsync(HttpContext.RequestAborted);
-        }
-
-        return RedirectToAction(nameof(Index));
     }
 
     private async Task<bool> IsAntiforgeryValidAsync()

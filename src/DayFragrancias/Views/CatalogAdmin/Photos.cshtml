@@ -1,0 +1,111 @@
+@using DayFragrancias.Services
+@using DayFragrancias.Infrastructure.Catalog
+@model CatalogPhotosViewModel
+@{
+	Layout = "_SellerLayout";
+	ViewData["Title"] = "Fotos do catálogo";
+	ViewData["Theme"] = "theme-home";
+}
+
+<section class="catalog-admin">
+	<partial name="_CatalogAdminTabs" model="@("Photos")" />
+
+	@if (Model.Message is not null)
+	{
+		<p class="catalog-sync-state @(Model.MessageIsError ? "is-error" : "is-ok")" role="status">@Model.Message</p>
+	}
+
+	@if (Model.StoreError is not null)
+	{
+		<p class="catalog-sync-state is-error">@Model.StoreError</p>
+	}
+
+	<div class="catalog-sync">
+		<h2 class="catalog-sync-title">Enviar fotos</h2>
+		<p class="catalog-sync-text">
+			Depois de enviar, escolha o produto de cada foto em <strong>Fotos enviadas</strong>, logo abaixo. Outra opção é escrever o nome do arquivo
+			(ex.: <strong>sauvage-frasco.jpg</strong>) na coluna <strong>Imagem frasco</strong> ou <strong>Imagem caixa</strong> da planilha; maiúsculas, acentos e espaços não importam.
+			Enviar uma foto com o mesmo nome substitui a anterior, sem precisar publicar a planilha de novo.
+		</p>
+		<form method="post" asp-action="UploadPhoto" enctype="multipart/form-data" class="catalog-admin-upload" data-photo-upload>
+			<input type="file" name="photo" accept="@ImageFileValidator.AcceptAttribute" multiple required class="catalog-admin-file" />
+			<button type="submit" class="catalog-sync-button">Enviar fotos</button>
+		</form>
+		<ul class="catalog-admin-progress" data-photo-progress aria-live="polite"></ul>
+	</div>
+
+	@if (Model.Missing.Count > 0)
+	{
+		<div class="catalog-sync">
+			<h2 class="catalog-sync-title">Citadas na planilha e ainda não enviadas (@Model.Missing.Count)</h2>
+			<ul class="catalog-admin-missing">
+				@foreach (var missing in Model.Missing)
+				{
+					<li><strong>@missing.FileName</strong> &middot; @string.Join(", ", missing.UsedBy)</li>
+				}
+			</ul>
+		</div>
+	}
+
+	<div class="catalog-sync">
+		<h2 class="catalog-sync-title">Fotos enviadas (@Model.Photos.Count)</h2>
+		@if (Model.Photos.Count == 0)
+		{
+			<p class="catalog-sync-text">Nenhuma foto enviada ainda.</p>
+		}
+		else
+		{
+			<p class="catalog-sync-text">
+				Em <strong>Produto</strong>, escreva parte do nome e escolha na lista. A foto associada aparece no site no lugar da indicada na planilha.
+				Deixe em branco para desfazer a associação. Depois clique em <strong>Salvar associações</strong>.
+			</p>
+			<datalist id="catalog-products">
+				@foreach (var product in Model.Products)
+				{
+					<option value="@product"></option>
+				}
+			</datalist>
+			<ul class="catalog-admin-photos">
+				@for (var i = 0; i < Model.Photos.Count; i++)
+				{
+					var photo = Model.Photos[i];
+					<li class="catalog-admin-photo">
+						<img src="@Url.Content(photo.Url)" alt="@photo.Name" loading="lazy" />
+						<span class="catalog-admin-photo-name">@photo.Name</span>
+						<span class="catalog-admin-photo-meta">
+							@((photo.Size / 1024.0).ToString("0")) KB &middot; @photo.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+						</span>
+						<input type="hidden" form="photo-links-form" name="links[@i].Photo" value="@photo.Name" />
+						<label class="catalog-admin-link">
+							<span>Produto</span>
+							<input type="text" form="photo-links-form" name="links[@i].Product" value="@photo.LinkedProduct"
+								   list="catalog-products" placeholder="Digite ou escolha" autocomplete="off" />
+						</label>
+						<label class="catalog-admin-link">
+							<span>Foto do</span>
+							<select form="photo-links-form" name="links[@i].Slot">
+								<option value="@PhotoSlot.Bottle" selected="@(photo.LinkedSlot == PhotoSlot.Bottle)">Frasco</option>
+								<option value="@PhotoSlot.Box" selected="@(photo.LinkedSlot == PhotoSlot.Box)">Caixa</option>
+							</select>
+						</label>
+						<span class="catalog-admin-photo-meta">
+							@(photo.UsedBy.Count > 0 ? "No site em: " + string.Join(", ", photo.UsedBy) : "Não aparece no site")
+						</span>
+						<form method="post" asp-action="DeletePhoto"
+							  onsubmit="return confirm('Excluir a foto @photo.Name?');">
+							<input type="hidden" name="name" value="@photo.Name" />
+							<button type="submit" class="catalog-admin-delete">Excluir</button>
+						</form>
+					</li>
+				}
+			</ul>
+			<form method="post" asp-action="LinkPhotos" id="photo-links-form" class="catalog-admin-links-save" data-catalog-upload="Salvando...">
+				<button type="submit" class="catalog-sync-button">Salvar associações</button>
+			</form>
+		}
+	</div>
+</section>
+
+@section Scripts {
+	<script src="~/js/catalog-admin.js" asp-append-version="true"></script>
+}

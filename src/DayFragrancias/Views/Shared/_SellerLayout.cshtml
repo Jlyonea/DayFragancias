@@ -1,6 +1,7 @@
 @{
+	var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
 	var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
-	string ActiveClass(string action) => currentAction == action ? "active" : string.Empty;
+	string ActiveClass(string action) => currentController == "Seller" && currentAction == action ? "active" : string.Empty;
 	var isSignedIn = User.Identity?.IsAuthenticated == true;
 }
 <!DOCTYPE html>
@@ -36,6 +37,9 @@
 							</li>
 							<li class="nav-item">
 								<a class="nav-link nav-female @ActiveClass("Female")" asp-controller="Seller" asp-action="Female">FEMININO</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link nav-catalog @(currentController == "CatalogAdmin" ? "active" : string.Empty)" asp-controller="CatalogAdmin" asp-action="Index">CATÁLOGO</a>
 							</li>
 							<li class="nav-item">
 								<form method="post" asp-controller="Seller" asp-action="Logout" class="seller-logout-form">

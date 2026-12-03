@@ -6,35 +6,48 @@ using Microsoft.Extensions.Options;
 
 namespace DayFragrancias.Infrastructure.Catalog;
 
-/// <summary>Loads products from the spreadsheet cache (when Catalog:Sheet is configured) or Data/perfumes.json, reloading whenever the file changes.</summary>
+/// <summary>
+/// Loads products from the catalog published in /admin/catalogo (local copy) or, before the first publication, from Data/perfumes.json.
+/// Reloads whenever the file changes or a photo (or its link to a perfume) changes, so image addresses follow the photos.
+/// </summary>
 public sealed class JsonPerfumeCatalog : IPerfumeCatalog
 {
     private const int FamilyMatchWeight = 3;
     private const int NoteMatchWeight = 1;
     private const int BrandMatchWeight = 1;
+    private const string DefaultFemaleImage = "~/images/perfumes/female-1.svg";
+    private const string DefaultMaleImage = "~/images/perfumes/male-1.svg";
 
     private static readonly char[] FamilySeparators = ['/', ',', '-'];
 
     private readonly string _fallbackFilePath;
-    private readonly string _sheetCacheFilePath;
-    private readonly IOptionsMonitor<CatalogSheetOptions> _sheetOptions;
+    private readonly string _publishedFilePath;
+    private readonly CatalogPhotoLibrary _photos;
+    private readonly CatalogImageResolver _imageResolver;
     private readonly ILogger<JsonPerfumeCatalog> _logger;
     private readonly Lock _sync = new();
     private IReadOnlyList<PerfumeViewModel> _perfumes = [];
     private string? _loadedFilePath;
     private DateTime _loadedWriteTimeUtc = DateTime.MinValue;
+    private int _loadedPhotoVersion = -1;
 
-    public JsonPerfumeCatalog(IWebHostEnvironment environment, IOptionsMonitor<CatalogSheetOptions> sheetOptions, ILogger<JsonPerfumeCatalog> logger)
+    public JsonPerfumeCatalog(
+        IWebHostEnvironment environment,
+        IOptions<CatalogOptions> options,
+        CatalogPhotoLibrary photos,
+        CatalogImageResolver imageResolver,
+        ILogger<JsonPerfumeCatalog> logger)
     {
         _fallbackFilePath = Path.Combine(environment.ContentRootPath, "Data", "perfumes.json");
-        _sheetCacheFilePath = CatalogSheetOptions.GetCacheFilePath(environment.ContentRootPath);
-        _sheetOptions = sheetOptions;
+        _publishedFilePath = options.Value.GetPublishedCopyPath(environment.ContentRootPath);
+        _photos = photos;
+        _imageResolver = imageResolver;
         _logger = logger;
     }
 
     public IReadOnlyList<PerfumeViewModel> GetAll()
     {
-        var filePath = _sheetOptions.CurrentValue.IsConfigured && File.Exists(_sheetCacheFilePath) ? _sheetCacheFilePath : _fallbackFilePath;
+        var filePath = File.Exists(_publishedFilePath) ? _publishedFilePath : _fallbackFilePath;
         if (!File.Exists(filePath))
         {
             _logger.LogWarning("Catalog file not found at {FilePath}.", filePath);
@@ -42,13 +55,15 @@ public sealed class JsonPerfumeCatalog : IPerfumeCatalog
         }
 
         var writeTimeUtc = File.GetLastWriteTimeUtc(filePath);
+        var photoVersion = _photos.Version;
         lock (_sync)
         {
-            if (writeTimeUtc != _loadedWriteTimeUtc || filePath != _loadedFilePath)
+            if (writeTimeUtc != _loadedWriteTimeUtc || filePath != _loadedFilePath || photoVersion != _loadedPhotoVersion)
             {
-                _perfumes = Load(filePath);
+                _perfumes = Load(filePath, isPublished: filePath == _publishedFilePath);
                 _loadedWriteTimeUtc = writeTimeUtc;
                 _loadedFilePath = filePath;
+                _loadedPhotoVersion = photoVersion;
             }
 
             return _perfumes;
@@ -81,12 +96,14 @@ public sealed class JsonPerfumeCatalog : IPerfumeCatalog
             .ToList();
     }
 
-    private List<PerfumeViewModel> Load(string filePath)
+    private List<PerfumeViewModel> Load(string filePath, bool isPublished)
     {
         try
         {
             using var stream = File.OpenRead(filePath);
-            var records = JsonSerializer.Deserialize<List<PerfumeRecord>>(stream, CatalogJson.Options) ?? [];
+            var records = (isPublished
+                ? JsonSerializer.Deserialize<PublishedCatalog>(stream, CatalogJson.Options)?.Perfumes
+                : JsonSerializer.Deserialize<List<PerfumeRecord>>(stream, CatalogJson.Options)) ?? [];
             var perfumes = new List<PerfumeViewModel>(records.Count);
             var seenIds = new HashSet<int>();
 
@@ -117,7 +134,7 @@ public sealed class JsonPerfumeCatalog : IPerfumeCatalog
         }
     }
 
-    private static PerfumeViewModel ToViewModel(PerfumeRecord record) => new()
+    private PerfumeViewModel ToViewModel(PerfumeRecord record) => new()
     {
         Id = record.Id,
         Name = record.Name.Trim(),
@@ -131,8 +148,10 @@ public sealed class JsonPerfumeCatalog : IPerfumeCatalog
         Projection = record.Projection?.Trim() ?? string.Empty,
         Seasons = CleanList(record.Seasons),
         TimesOfDay = CleanList(record.TimesOfDay),
-        BottleImagePath = record.BottleImagePath ?? string.Empty,
-        BoxImagePath = string.IsNullOrWhiteSpace(record.BoxImagePath) ? null : record.BoxImagePath,
+        BottleImagePath = _photos.FindLinkedUrl(record.Id, PhotoSlot.Bottle)
+            ?? _imageResolver.Resolve(record.BottleImagePath)
+            ?? (record.Gender == PerfumeGender.Female ? DefaultFemaleImage : DefaultMaleImage),
+        BoxImagePath = _photos.FindLinkedUrl(record.Id, PhotoSlot.Box) ?? _imageResolver.Resolve(record.BoxImagePath),
         TopNotes = record.TopNotes ?? [],
         HeartNotes = record.HeartNotes ?? [],
         BaseNotes = record.BaseNotes ?? [],

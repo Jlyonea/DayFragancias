@@ -6,30 +6,28 @@ using System.Xml.Linq;
 namespace DayFragrancias.Infrastructure.Catalog;
 
 /// <summary>
-/// Minimal reader for the tabs of a local .xlsx file (cell values as last saved, formulas included), exposed as the same
-/// <see cref="CsvTable"/> produced by the Google Sheets CSV export.
+/// Minimal reader for the tabs of an uploaded .xlsx file (cell values as last saved, formulas included), exposed as <see cref="CsvTable"/>.
 /// </summary>
 public static class XlsxWorkbook
 {
     private const int MaxColumns = 16384;
+
+    // A real catalog sheet is a few hundred KB uncompressed; the limit stops files crafted to expand into gigabytes.
+    private const long MaxEntryBytes = 50L * 1024 * 1024;
 
     private static readonly XNamespace Main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     private static readonly XNamespace DocumentRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private static readonly XNamespace PackageRelationships = "http://schemas.openxmlformats.org/package/2006/relationships";
 
     /// <summary>Reads the requested tabs, matched ignoring case and accents. Throws <see cref="InvalidDataException"/> when the file or a tab cannot be read.</summary>
-    public static IReadOnlyDictionary<string, CsvTable> ReadTables(string filePath, params string[] tabNames)
+    public static IReadOnlyDictionary<string, CsvTable> ReadTables(Stream stream, string fileName, params string[] tabNames)
     {
-        var fileName = Path.GetFileName(filePath);
-
-        // FileShare.ReadWrite lets the file be read while it is open in Excel.
-        using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         ZipArchive archive;
         try
         {
-            archive = new ZipArchive(stream, ZipArchiveMode.Read);
+            archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
         }
-        catch (InvalidDataException exception)
+        catch (Exception exception) when (exception is InvalidDataException or ArgumentException or IOException)
         {
             throw InvalidFile(fileName, exception);
         }
@@ -203,6 +201,11 @@ public static class XlsxWorkbook
 
     private static XDocument Load(ZipArchiveEntry entry, string fileName)
     {
+        if (entry.Length > MaxEntryBytes)
+        {
+            throw new InvalidDataException($"O arquivo {fileName} é grande demais para uma planilha de catálogo.");
+        }
+
         try
         {
             using var stream = entry.Open();

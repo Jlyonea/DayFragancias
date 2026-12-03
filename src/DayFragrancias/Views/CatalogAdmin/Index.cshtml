@@ -1,0 +1,89 @@
+@model CatalogAdminViewModel
+@{
+	Layout = "_SellerLayout";
+	ViewData["Title"] = "Catálogo";
+	ViewData["Theme"] = "theme-home";
+}
+
+<section class="catalog-admin">
+	<partial name="_CatalogAdminTabs" model="@("Index")" />
+
+	@if (Model.Message is not null)
+	{
+		<p class="catalog-sync-state @(Model.MessageIsError ? "is-error" : "is-ok")" role="status">@Model.Message</p>
+	}
+
+	@if (Model.StoreError is not null)
+	{
+		<p class="catalog-sync-state is-error">@Model.StoreError</p>
+	}
+
+	<div class="catalog-sync">
+		<h2 class="catalog-sync-title">O que está no site</h2>
+		<p class="catalog-sync-text">
+			@Model.PerfumeCount perfumes &middot;
+			@if (Model.PublishedAt is { } publishedAt)
+			{
+				<text>planilha <strong>@Model.PublishedFileName</strong> publicada em @publishedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</text>
+			}
+			else
+			{
+				<text>dados de exemplo (nenhuma planilha publicada ainda)</text>
+			}
+		</p>
+		<p class="catalog-sync-text">
+			@Model.PhotoCount foto(s) enviada(s)
+			@if (Model.MissingPhotoCount > 0)
+			{
+				<text>&middot; <a asp-action="Photos">@Model.MissingPhotoCount foto(s) citada(s) na planilha ainda não enviada(s)</a></text>
+			}
+			&middot; armazenamento: @Model.StoreName
+		</p>
+
+		@if (Model.HasPrevious)
+		{
+			<form method="post" asp-action="Undo" class="catalog-admin-undo"
+				  onsubmit="return confirm('Voltar o site para a versão anterior do catálogo?');">
+				<button type="submit" class="catalog-admin-secondary">
+					Desfazer última publicação@(Model.PreviousPublishedAt is { } previousAt ? $" (volta para a versão de {previousAt.ToLocalTime():dd/MM/yyyy HH:mm})" : string.Empty)
+				</button>
+			</form>
+		}
+	</div>
+
+	<div class="catalog-sync">
+		<h2 class="catalog-sync-title">Atualizar com a planilha</h2>
+		<ol class="catalog-admin-steps">
+			<li>Edite a planilha no Excel e salve (.xlsx).</li>
+			<li>Escolha o arquivo abaixo e clique em <strong>Ver prévia</strong>. Nada muda no site ainda.</li>
+			<li>Confira as mudanças e clique em <strong>Publicar</strong>.</li>
+		</ol>
+
+		@if (Model.UploadError is not null)
+		{
+			<p class="catalog-sync-state is-error">@Model.UploadError</p>
+		}
+
+		@if (Model.UploadWarnings.Count > 0)
+		{
+			<details class="catalog-sync-warnings" open>
+				<summary>@Model.UploadWarnings.Count aviso(s) na planilha</summary>
+				<ul>
+					@foreach (var warning in Model.UploadWarnings)
+					{
+						<li>@warning</li>
+					}
+				</ul>
+			</details>
+		}
+
+		<form method="post" asp-action="Preview" enctype="multipart/form-data" class="catalog-admin-upload" data-catalog-upload="Lendo a planilha...">
+			<input type="file" name="spreadsheet" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required class="catalog-admin-file" />
+			<button type="submit" class="catalog-sync-button">Ver prévia</button>
+		</form>
+	</div>
+</section>
+
+@section Scripts {
+	<script src="~/js/catalog-admin.js" asp-append-version="true"></script>
+}

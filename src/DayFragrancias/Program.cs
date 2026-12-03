@@ -2,6 +2,7 @@ using System.Threading.RateLimiting;
 using DayFragrancias.Application.Interfaces;
 using DayFragrancias.Controllers;
 using DayFragrancias.Infrastructure.Catalog;
+using DayFragrancias.Infrastructure.Catalog.Storage;
 using DayFragrancias.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -15,16 +16,30 @@ builder.Services.AddSingleton<IPerfumeCatalog, JsonPerfumeCatalog>();
 builder.Services.AddSingleton<ISellerPinValidator, SellerPinValidator>();
 builder.Services.AddSingleton<NoteIllustrationProvider>();
 
-// Optional Google Sheets catalog source (Catalog:Sheet); synced at startup, every RefreshMinutes and on demand from /admin.
-builder.Services.Configure<CatalogSheetOptions>(builder.Configuration.GetSection(CatalogSheetOptions.SectionName));
-builder.Services.AddHttpClient(GoogleSheetCatalogSync.HttpClientName, client =>
+// Catalog published from /admin/catalogo (spreadsheet upload + photos), kept in Supabase Storage or in a local folder.
+var catalogOptions = builder.Configuration.GetSection(CatalogOptions.SectionName).Get<CatalogOptions>() ?? new CatalogOptions();
+if (catalogOptions.Storage.Validate() is { } storageError)
 {
-    client.Timeout = TimeSpan.FromSeconds(60);
-    client.DefaultRequestHeaders.UserAgent.ParseAdd("DayFragrancias-CatalogSync/1.0");
-});
-builder.Services.AddSingleton<CatalogSyncStatus>();
-builder.Services.AddSingleton<GoogleSheetCatalogSync>();
-builder.Services.AddHostedService<CatalogSheetSyncService>();
+    throw new InvalidOperationException($"Configuração do catálogo inválida: {storageError}");
+}
+
+builder.Services.Configure<CatalogOptions>(builder.Configuration.GetSection(CatalogOptions.SectionName));
+if (catalogOptions.Storage.UsesSupabase)
+{
+    builder.Services.AddHttpClient(SupabaseCatalogFileStore.HttpClientName, client => SupabaseCatalogFileStore.ConfigureClient(client, catalogOptions.Storage));
+    builder.Services.AddSingleton<ICatalogFileStore, SupabaseCatalogFileStore>();
+}
+else
+{
+    builder.Services.AddSingleton<ICatalogFileStore>(_ =>
+        new LocalCatalogFileStore(catalogOptions.GetLocalStoreDirectory(builder.Environment.ContentRootPath)));
+}
+
+builder.Services.AddSingleton<CatalogPhotoLibrary>();
+builder.Services.AddSingleton<CatalogImageResolver>();
+builder.Services.AddSingleton<CatalogSpreadsheetReader>();
+builder.Services.AddSingleton<CatalogPublisher>();
+builder.Services.AddHostedService<CatalogStartupSync>();
 
 // Seller hub: cookie sign-in unlocked by a PIN (Seller:Pin in user-secrets); the tablet stays signed in.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -96,14 +111,17 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-// Product images downloaded from the catalog spreadsheet (created at runtime, so MapStaticAssets cannot serve them).
-var catalogImagesDirectory = CatalogSheetOptions.GetImagesDirectory(app.Environment.ContentRootPath);
-Directory.CreateDirectory(catalogImagesDirectory);
-app.UseStaticFiles(new StaticFileOptions
+// Photos kept by the local store (created at runtime, so MapStaticAssets cannot serve them). Supabase serves its own photos.
+if (!catalogOptions.Storage.UsesSupabase)
 {
-    FileProvider = new PhysicalFileProvider(catalogImagesDirectory),
-    RequestPath = CatalogSheetOptions.ImagesRequestPath
-});
+    var localPhotosDirectory = Path.Combine(catalogOptions.GetLocalStoreDirectory(app.Environment.ContentRootPath), CatalogPhotoLibrary.Folder);
+    Directory.CreateDirectory(localPhotosDirectory);
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(localPhotosDirectory),
+        RequestPath = CatalogOptions.LocalPhotosRequestPath
+    });
+}
 
 // Customer storefront (cart + WhatsApp) lives under /store; the seller hub (SellerController) lives under /admin.
 app.MapControllerRoute(

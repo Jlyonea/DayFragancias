@@ -1,0 +1,7 @@
+@model string
+<nav class="catalog-admin-tabs" aria-label="Catálogo">
+	<a class="catalog-admin-tab @(Model == "Index" ? "is-active" : string.Empty)" asp-controller="CatalogAdmin" asp-action="Index"
+	   aria-current="@(Model == "Index" ? "page" : null)">Planilha</a>
+	<a class="catalog-admin-tab @(Model == "Photos" ? "is-active" : string.Empty)" asp-controller="CatalogAdmin" asp-action="Photos"
+	   aria-current="@(Model == "Photos" ? "page" : null)">Fotos</a>
+</nav>

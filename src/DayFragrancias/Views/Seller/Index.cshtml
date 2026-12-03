@@ -30,48 +30,17 @@
 				<h2 class="catalog-sync-title" id="catalogSyncTitle">Catálogo</h2>
 				<p class="catalog-sync-text">
 					@Model.PerfumeCount perfumes no site &middot;
-					@(Model.IsSheetConfigured ? $"fonte: {(Model.UsesLocalFile ? "planilha local (.xlsx)" : "planilha Google")} (atualiza a cada {Model.RefreshMinutes} min)" : "fonte: dados de exemplo (planilha não configurada)")
+					@(Model.PublishedAt is { } publishedAt
+						? $"planilha publicada em {publishedAt.ToLocalTime():dd/MM/yyyy HH:mm}"
+						: "dados de exemplo (nenhuma planilha publicada ainda)")
 				</p>
 			</div>
-			@if (Model.IsSheetConfigured)
-			{
-				<form method="post" asp-controller="Seller" asp-action="RefreshCatalog" class="catalog-sync-form">
-					<button type="submit" class="catalog-sync-button">Atualizar catálogo</button>
-				</form>
-			}
+			<a class="catalog-sync-button" asp-controller="CatalogAdmin" asp-action="Index">Gerenciar catálogo</a>
 		</div>
 
-		@if (Model.LastSync is { } lastSync)
+		@if (Model.StoreError is { } storeError)
 		{
-			if (lastSync.Succeeded)
-			{
-				<p class="catalog-sync-state is-ok">Última atualização: @lastSync.FinishedAt.ToString("dd/MM/yyyy HH:mm") &middot; @lastSync.PerfumeCount perfumes carregados.</p>
-			}
-			else
-			{
-				<p class="catalog-sync-state is-error">Falha em @lastSync.FinishedAt.ToString("dd/MM/yyyy HH:mm"): @lastSync.Error</p>
-				if (Model.LastSuccessfulSync is { } lastSuccess)
-				{
-					<p class="catalog-sync-text">O site continua com os dados de @lastSuccess.FinishedAt.ToString("dd/MM/yyyy HH:mm").</p>
-				}
-			}
-
-			if (lastSync.Warnings.Count > 0)
-			{
-				<details class="catalog-sync-warnings">
-					<summary>@lastSync.Warnings.Count aviso(s) na planilha</summary>
-					<ul>
-						@foreach (var warning in lastSync.Warnings)
-						{
-							<li>@warning</li>
-						}
-					</ul>
-				</details>
-			}
-		}
-		else if (Model.IsSheetConfigured)
-		{
-			<p class="catalog-sync-text">A primeira leitura da planilha está em andamento. Recarregue a página em instantes.</p>
+			<p class="catalog-sync-state is-error">@storeError</p>
 		}
 	</section>
 </section>

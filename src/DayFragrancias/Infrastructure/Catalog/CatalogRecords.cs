@@ -5,7 +5,7 @@ using DayFragrancias.Domain.Entities;
 
 namespace DayFragrancias.Infrastructure.Catalog;
 
-/// <summary>One perfume as stored in the catalog JSON files (Data/perfumes.json and the spreadsheet cache).</summary>
+/// <summary>One perfume as stored in the catalog JSON files (Data/perfumes.json and the published catalog).</summary>
 public sealed record PerfumeRecord(
     int Id,
     string Name,
@@ -28,6 +28,9 @@ public sealed record PerfumeRecord(
     List<SizeRecord>? Sizes);
 
 public sealed record SizeRecord(string Label, decimal Price, int Stock);
+
+/// <summary>Catalog published from /admin/catalogo (catalog/current.json in the store and its local copy).</summary>
+public sealed record PublishedCatalog(DateTimeOffset PublishedAt, string? SourceFileName, List<PerfumeRecord> Perfumes);
 
 public static class CatalogJson
 {

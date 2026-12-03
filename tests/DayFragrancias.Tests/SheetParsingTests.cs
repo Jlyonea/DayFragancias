@@ -6,14 +6,20 @@ namespace DayFragrancias.Tests;
 public class SheetParsingTests
 {
     [Test]
-    public void CsvTable_ReadsQuotedCellsAndMatchesHeadersIgnoringAccents()
+    public void CsvTable_SkipsBlankRowsAndMatchesHeadersIgnoringAccents()
     {
-        var table = CsvTable.Parse("\uFEFFID,Nome,Gênero,Notas de topo\r\n1,\"Noite, Intensa\",Masculino,\"Bergamota; \"\"Pimenta\"\"\"\r\n,,,\r\n2,Brisa,Feminino,\n");
+        var table = CsvTable.FromRecords(
+        [
+            ["ID", "Nome", "Gênero", "Notas de topo"],
+            ["1", "Noite, Intensa", "Masculino", "Bergamota; Pimenta"],
+            ["", " ", "", ""],
+            ["2", "Brisa", "Feminino"]
+        ]);
 
         Assert.That(table.Rows, Has.Count.EqualTo(2));
         Assert.That(table.Rows[0].Get("nome"), Is.EqualTo("Noite, Intensa"));
         Assert.That(table.Rows[0].Get("Genero"), Is.EqualTo("Masculino"));
-        Assert.That(table.Rows[0].Get("Notas de topo"), Is.EqualTo("Bergamota; \"Pimenta\""));
+        Assert.That(table.Rows[0].Get("Notas de topo"), Is.EqualTo("Bergamota; Pimenta"));
         Assert.That(table.Rows[1].SheetRow, Is.EqualTo(4));
         Assert.That(table.Rows[1].Get("Coluna inexistente"), Is.Empty);
     }
@@ -55,21 +61,10 @@ public class SheetParsingTests
     public void ParseList_SplitsOnCommaAndSemicolonAndRemovesDuplicates() =>
         Assert.That(SheetValueParser.ParseList("Bergamota, Limão; bergamota ,, Pimenta"), Is.EqualTo(new[] { "Bergamota", "Limão", "Pimenta" }));
 
-    [TestCase("https://docs.google.com/spreadsheets/d/AbC-123_x/edit?usp=sharing#gid=987", "https://docs.google.com/spreadsheets/d/AbC-123_x/export?format=csv&gid=987")]
-    [TestCase("https://docs.google.com/spreadsheets/d/AbC-123_x/edit", "https://docs.google.com/spreadsheets/d/AbC-123_x/export?format=csv")]
-    [TestCase("https://docs.google.com/spreadsheets/d/e/2PACX-1v/pubhtml?gid=5&single=true", "https://docs.google.com/spreadsheets/d/e/2PACX-1v/pub?output=csv&gid=5&single=true")]
-    [TestCase("https://docs.google.com/spreadsheets/d/e/2PACX-1v/pub?gid=5&single=true&output=csv", "https://docs.google.com/spreadsheets/d/e/2PACX-1v/pub?gid=5&single=true&output=csv")]
-    [TestCase("http://localhost:5000/perfumes.csv", "http://localhost:5000/perfumes.csv")]
-    public void ToCsvUrl_ConvertsGoogleSheetsLinks(string url, string expected) =>
-        Assert.That(SheetValueParser.ToCsvUrl(url), Is.EqualTo(expected));
-
-    [TestCase("https://drive.google.com/file/d/1AbC_d-9/view?usp=drive_link", "1AbC_d-9")]
-    [TestCase("https://drive.google.com/open?id=1AbC_d-9", "1AbC_d-9")]
-    [TestCase("https://drive.google.com/uc?export=view&id=1AbC_d-9", "1AbC_d-9")]
-    public void GetDriveFileId_ReadsCommonDriveLinks(string url, string expected) =>
-        Assert.That(SheetValueParser.GetDriveFileId(url), Is.EqualTo(expected));
-
-    [Test]
-    public void GetDriveFileId_ReturnsNullForOtherHosts() =>
-        Assert.That(SheetValueParser.GetDriveFileId("https://example.com/file/d/123/view"), Is.Null);
+    [TestCase("Sauvage Dior.JPG", "sauvage-dior.jpg")]
+    [TestCase("C:\\Fotos\\Perfume  Feménino (2).png", "perfume-femenino-2.png")]
+    [TestCase("../../segredo.webp", "segredo.webp")]
+    [TestCase("   ", "")]
+    public void PhotoLibrary_NormalizeName_ProducesSafeComparableNames(string text, string expected) =>
+        Assert.That(CatalogPhotoLibrary.NormalizeName(text), Is.EqualTo(expected));
 }

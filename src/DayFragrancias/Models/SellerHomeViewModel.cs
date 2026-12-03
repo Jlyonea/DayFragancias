@@ -1,19 +1,12 @@
-using DayFragrancias.Infrastructure.Catalog;
-
 namespace DayFragrancias.Models;
 
-/// <summary>Seller hub home: collection choices plus the spreadsheet sync status.</summary>
+/// <summary>Seller hub home: collection choices plus a summary of the published catalog.</summary>
 public sealed class SellerHomeViewModel
 {
-    public bool IsSheetConfigured { get; init; }
-
-    public bool UsesLocalFile { get; init; }
-
-    public int RefreshMinutes { get; init; }
-
     public int PerfumeCount { get; init; }
 
-    public CatalogSyncResult? LastSync { get; init; }
+    /// <summary>Null while the site still shows the sample data (nothing published yet).</summary>
+    public DateTimeOffset? PublishedAt { get; init; }
 
-    public CatalogSyncResult? LastSuccessfulSync { get; init; }
+    public string? StoreError { get; init; }
 }

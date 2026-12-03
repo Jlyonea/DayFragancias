@@ -7,4 +7,10 @@
     <UserSecretsId>da1be57b-1fea-4e31-ae1c-3ae55290c003</UserSecretsId>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Runtime data of the catalog (local copy, pending uploads, local store): never published with the app. -->
+    <Content Remove="Data\catalog\**;Data\sheet-cache\**" />
+    <None Remove="Data\catalog\**;Data\sheet-cache\**" />
+  </ItemGroup>
+
 </Project>

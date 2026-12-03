@@ -1,0 +1,89 @@
+@using DayFragrancias.Infrastructure.Catalog
+@model CatalogPreviewViewModel
+@{
+	Layout = "_SellerLayout";
+	ViewData["Title"] = "Prévia do catálogo";
+	ViewData["Theme"] = "theme-home";
+	var added = Model.Changes.Where(change => change.Kind == CatalogChangeKind.Added).ToList();
+	var changed = Model.Changes.Where(change => change.Kind == CatalogChangeKind.Changed).ToList();
+	var removed = Model.Changes.Where(change => change.Kind == CatalogChangeKind.Removed).ToList();
+}
+
+<section class="catalog-admin">
+	<partial name="_CatalogAdminTabs" model="@("Index")" />
+
+	<div class="catalog-sync">
+		<h2 class="catalog-sync-title">Prévia: @Model.FileName</h2>
+		<p class="catalog-sync-text">
+			@Model.PerfumeCount perfumes serão publicados &middot;
+			@added.Count novo(s) &middot; @changed.Count alterado(s) &middot; @removed.Count sai(em) do site &middot; @Model.UnchangedCount sem mudança
+		</p>
+		@if (Model.IsFirstPublication)
+		{
+			<p class="catalog-sync-text">É a primeira publicação: a comparação é feita com os dados de exemplo.</p>
+		}
+
+		@if (Model.Warnings.Count > 0)
+		{
+			<details class="catalog-sync-warnings" open>
+				<summary>@Model.Warnings.Count aviso(s) na planilha (linhas com problema não entram no site)</summary>
+				<ul>
+					@foreach (var warning in Model.Warnings)
+					{
+						<li>@warning</li>
+					}
+				</ul>
+			</details>
+		}
+
+		<div class="catalog-admin-actions">
+			<form method="post" asp-action="Publish" data-catalog-upload="Publicando...">
+				<input type="hidden" name="draftId" value="@Model.DraftId" />
+				<button type="submit" class="catalog-sync-button">Publicar no site</button>
+			</form>
+			<a class="catalog-admin-secondary" asp-action="Index">Cancelar</a>
+		</div>
+	</div>
+
+	@if (Model.Changes.Count == 0)
+	{
+		<div class="catalog-sync">
+			<p class="catalog-sync-text">Nenhuma mudança em relação ao que está no site.</p>
+		</div>
+	}
+
+	@foreach (var (title, changes, css) in new[]
+	{
+		("Novos no site", added, "is-added"),
+		("Alterados", changed, "is-changed"),
+		("Saem do site", removed, "is-removed")
+	})
+	{
+		if (changes.Count == 0)
+		{
+			continue;
+		}
+
+		<div class="catalog-sync">
+			<h3 class="catalog-sync-title">@title (@changes.Count)</h3>
+			<ul class="catalog-admin-changes">
+				@foreach (var change in changes)
+				{
+					<li class="catalog-admin-change @css">
+						<span class="catalog-admin-change-name">#@change.Id @change.Name</span>
+						<ul>
+							@foreach (var detail in change.Details)
+							{
+								<li>@detail</li>
+							}
+						</ul>
+					</li>
+				}
+			</ul>
+		</div>
+	}
+</section>
+
+@section Scripts {
+	<script src="~/js/catalog-admin.js" asp-append-version="true"></script>
+}
